@@ -7,10 +7,12 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone } from 'lucide-react';
+import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark } from 'lucide-react';
 import { ComboSelection } from '@/components/booking/combo-selection';
 import OrderSummary from '@/components/booking/order-summary';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { cn } from '@/lib/utils';
 
 function CheckoutPage() {
   const searchParams = useSearchParams();
@@ -24,6 +26,7 @@ function CheckoutPage() {
 
   const [selectedCombos, setSelectedCombos] = React.useState<{ [key: string]: number }>({});
   const [customerInfo, setCustomerInfo] = React.useState({ name: '', email: '', phone: '' });
+  const [paymentMethod, setPaymentMethod] = React.useState('credit-card');
 
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
@@ -67,7 +70,7 @@ function CheckoutPage() {
     // Here you would typically handle payment and booking confirmation
     toast({
         title: 'Đặt vé thành công!',
-        description: 'Thông tin vé đã được gửi đến email của bạn.',
+        description: `Thông tin vé đã được gửi đến email của bạn. Phương thức thanh toán: ${paymentMethod}`,
     });
     // Potentially redirect to a confirmation page
   };
@@ -144,6 +147,46 @@ function CheckoutPage() {
                         </div>
                     </div>
                 </form>
+            </div>
+
+            {/* Payment Method */}
+            <div className="bg-card p-6 rounded-lg border border-gray-800">
+                <h2 className="text-xl font-semibold mb-4 flex items-center"><CreditCard className="mr-3 text-primary"/>Phương Thức Thanh Toán</h2>
+                <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3">
+                    <Label
+                        htmlFor="credit-card"
+                        className={cn(
+                        "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
+                        paymentMethod === 'credit-card' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        )}
+                    >
+                        <RadioGroupItem value="credit-card" id="credit-card" />
+                        <CreditCard className="w-6 h-6"/>
+                        <span className="font-medium">Thẻ tín dụng/ghi nợ</span>
+                    </Label>
+                    <Label
+                        htmlFor="e-wallet"
+                        className={cn(
+                        "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
+                        paymentMethod === 'e-wallet' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        )}
+                    >
+                        <RadioGroupItem value="e-wallet" id="e-wallet" />
+                        <Wallet className="w-6 h-6"/>
+                        <span className="font-medium">Ví điện tử</span>
+                    </Label>
+                     <Label
+                        htmlFor="bank-transfer"
+                        className={cn(
+                        "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
+                        paymentMethod === 'bank-transfer' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        )}
+                    >
+                        <RadioGroupItem value="bank-transfer" id="bank-transfer" />
+                        <Landmark className="w-6 h-6"/>
+                        <span className="font-medium">Chuyển khoản ngân hàng</span>
+                    </Label>
+                </RadioGroup>
             </div>
 
             {/* Combo Selection */}
