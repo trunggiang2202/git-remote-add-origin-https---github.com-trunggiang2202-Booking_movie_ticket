@@ -233,12 +233,6 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                             <Ticket className="mr-3 text-primary" />
                             Chọn Ghế - {movie?.title}
                         </DialogTitle>
-                         <DialogClose asChild>
-                           <button className="absolute right-4 top-4 p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-colors">
-                                <X className="h-4 w-4 text-gray-400" />
-                                <span className="sr-only">Close</span>
-                           </button>
-                        </DialogClose>
                     </DialogHeader>
                     <div className="my-4">
                         <SeatSelection onSeatsChange={(seats) => setSelectedSeats(seats)} />
