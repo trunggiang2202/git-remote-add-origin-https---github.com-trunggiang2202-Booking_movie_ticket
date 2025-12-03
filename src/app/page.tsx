@@ -44,7 +44,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         </div>
         
         <div
-          className={`absolute inset-0 bg-black/90 transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-black/70 transition-opacity duration-300 ${
             isHovered ? 'opacity-100' : 'opacity-0'
           }`}
         >
