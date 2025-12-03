@@ -1,7 +1,7 @@
 'use client';
 
-import React, { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { getMovieById, getCinemaById, getShowtimeById, combos as allCombos } from '@/lib/data';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function CheckoutPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { toast } = useToast();
 
   const movieId = searchParams.get('movieId');
@@ -28,11 +29,23 @@ function CheckoutPage() {
   const [selectedCombos, setSelectedCombos] = React.useState<{ [key: string]: number }>({});
   const [customerInfo, setCustomerInfo] = React.useState({ name: '', email: '', phone: '' });
   const [paymentMethod, setPaymentMethod] = React.useState('credit-card');
+  const [countdown, setCountdown] = React.useState(5);
+  const [isBookingSuccessful, setIsBookingSuccessful] = React.useState(false);
 
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
   const showtime = showtimeId ? getShowtimeById(showtimeId) : null;
   const seatPrice = price ? parseInt(price) : 0;
+
+   useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isBookingSuccessful && countdown > 0) {
+      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    } else if (countdown === 0) {
+      router.push('/');
+    }
+    return () => clearTimeout(timer);
+  }, [isBookingSuccessful, countdown, router]);
 
   const handleComboChange = (comboId: string, quantity: number) => {
     setSelectedCombos(prev => {
@@ -68,12 +81,12 @@ function CheckoutPage() {
         });
         return;
     }
-    // Here you would typically handle payment and booking confirmation
+    
+    setIsBookingSuccessful(true);
     toast({
-        title: 'Đặt vé thành công!',
-        description: `Thông tin vé đã được gửi đến email của bạn. Phương thức thanh toán: ${paymentMethod}`,
+        title: 'Quý khách đã đặt vé thành công!',
+        description: `Thông tin vé sẽ được gửi qua email của bạn vừa nhập. Tự động chuyển về trang chủ sau ${countdown}s.`,
     });
-    // Potentially redirect to a confirmation page
   };
 
   if (!movie || !cinema || !showtime) {
@@ -114,6 +127,7 @@ function CheckoutPage() {
                                 value={customerInfo.name}
                                 onChange={handleInputChange}
                                 className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
@@ -129,6 +143,7 @@ function CheckoutPage() {
                                 value={customerInfo.email}
                                 onChange={handleInputChange}
                                 className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
@@ -144,6 +159,7 @@ function CheckoutPage() {
                                 value={customerInfo.phone}
                                 onChange={handleInputChange}
                                 className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
@@ -167,7 +183,7 @@ function CheckoutPage() {
             {/* Payment Method */}
             <div className="bg-card p-6 rounded-lg border border-gray-800">
                 <h2 className="text-xl font-semibold mb-4 flex items-center"><CreditCard className="mr-3 text-primary"/>Phương Thức Thanh Toán</h2>
-                <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3">
+                <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3" disabled={isBookingSuccessful}>
                     <Label
                         htmlFor="credit-card"
                         className={cn(
@@ -218,7 +234,7 @@ function CheckoutPage() {
                 comboPrice={comboPrice}
                 totalPrice={totalPrice}
               />
-               <Button onClick={handleSubmit} className="w-full mt-6 text-lg py-6" size="lg">
+               <Button onClick={handleSubmit} className="w-full mt-6 text-lg py-6" size="lg" disabled={isBookingSuccessful}>
                     Thanh Toán
                     <Ticket className="ml-2"/>
                 </Button>
@@ -237,3 +253,5 @@ export default function CheckoutPageWrapper() {
     </Suspense>
   );
 }
+
+    
