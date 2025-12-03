@@ -1,8 +1,21 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Search, Film, X, Ticket } from 'lucide-react';
+import { Search, Film, X, Ticket, Calendar, Mail, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarIcon } from "@/components/ui/calendar";
+import { DateRange } from "react-day-picker";
+import { addDays, format } from "date-fns";
+import { cn } from '@/lib/utils';
+
 
 const Header = () => {
     const router = useRouter();
@@ -13,9 +26,12 @@ const Header = () => {
     const [ticketLookupOpen, setTicketLookupOpen] = useState(false);
     const [lookupStep, setLookupStep] = useState('email');
     const [lookupEmail, setLookupEmail] = useState('');
-    const [lookupDateFrom, setLookupDateFrom] = useState('');
-    const [lookupDateTo, setLookupDateTo] = useState('');
     const [otpCode, setOtpCode] = useState('');
+
+    const [date, setDate] = React.useState<DateRange | undefined>({
+        from: new Date(),
+        to: addDays(new Date(), 7),
+    });
 
     useEffect(() => {
         // Update search term when query param changes
@@ -38,7 +54,7 @@ const Header = () => {
     }, [searchTerm, pathname, router, searchParams]);
     
     const handleSendOTP = () => {
-        if (!lookupEmail || !lookupDateFrom || !lookupDateTo) {
+        if (!lookupEmail || !date?.from || !date?.to) {
           alert('Vui lòng điền đầy đủ thông tin');
           return;
         }
@@ -59,8 +75,7 @@ const Header = () => {
         setTimeout(() => {
           setLookupStep('email');
           setLookupEmail('');
-          setLookupDateFrom('');
-          setLookupDateTo('');
+          setDate({ from: new Date(), to: addDays(new Date(), 7) });
           setOtpCode('');
         }, 300);
       };
@@ -140,106 +155,131 @@ const Header = () => {
                     {lookupStep === 'email' && (
                         <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                            Email đặt vé
-                            </label>
-                            <input
-                            type="email"
-                            value={lookupEmail}
-                            onChange={(e) => setLookupEmail(e.target.value)}
-                            placeholder="example@email.com"
-                            className="w-full px-4 py-3 bg-background border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3">
-                            <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                                Từ ngày
-                            </label>
-                            <input
-                                type="date"
-                                value={lookupDateFrom}
-                                onChange={(e) => setLookupDateFrom(e.target.value)}
-                                className="w-full px-4 py-3 bg-background border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                            />
-                            </div>
-                            <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                                Đến ngày
-                            </label>
-                            <input
-                                type="date"
-                                value={lookupDateTo}
-                                onChange={(e) => setLookupDateTo(e.target.value)}
-                                className="w-full px-4 py-3 bg-background border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                            />
+                            <Label htmlFor="lookup-email" className="text-sm font-medium text-foreground mb-1.5 block">
+                                Email đặt vé
+                            </Label>
+                            <div className="relative">
+                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18}/>
+                                <Input
+                                    id="lookup-email"
+                                    type="email"
+                                    value={lookupEmail}
+                                    onChange={(e) => setLookupEmail(e.target.value)}
+                                    placeholder="example@email.com"
+                                    className="pl-10"
+                                />
                             </div>
                         </div>
 
-                        <p className="text-xs text-muted-foreground pt-2">
-                            Bạn có thể tra cứu lại các vé đã đặt nếu lỡ xóa email chứa thông tin vé hoặc muốn kiểm tra lại các vé đã đặt. Hệ thống sẽ gửi lại thông tin vé vào email của quý khách.
-                        </p>
+                        <div>
+                           <Label className="text-sm font-medium text-foreground mb-1.5 block">
+                                Khoảng thời gian đặt vé
+                            </Label>
+                             <Popover>
+                                <PopoverTrigger asChild>
+                                <Button
+                                    id="date"
+                                    variant={"outline"}
+                                    className={cn(
+                                    "w-full justify-start text-left font-normal",
+                                    !date && "text-muted-foreground"
+                                    )}
+                                >
+                                    <Calendar className="mr-2 h-4 w-4" />
+                                    {date?.from ? (
+                                    date.to ? (
+                                        <>
+                                        {format(date.from, "LLL dd, y")} -{" "}
+                                        {format(date.to, "LLL dd, y")}
+                                        </>
+                                    ) : (
+                                        format(date.from, "LLL dd, y")
+                                    )
+                                    ) : (
+                                    <span>Pick a date</span>
+                                    )}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <CalendarIcon
+                                    initialFocus
+                                    mode="range"
+                                    defaultMonth={date?.from}
+                                    selected={date}
+                                    onSelect={setDate}
+                                    numberOfMonths={2}
+                                />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
 
-                        <button
+                        <div className="text-xs text-muted-foreground pt-2 space-y-1">
+                            <p>- Quý khách có thể tra cứu lại các vé đã đặt nếu lỡ xóa email chứa thông tin vé hoặc muốn kiểm tra lại các vé đã đặt.</p>
+                            <p>- Hệ thống sẽ gửi lại thông tin vé vào email của quý khách.</p>
+                        </div>
+
+                        <Button
                             onClick={handleSendOTP}
-                            className="w-full px-6 py-3 bg-primary hover:bg-primary/90 rounded-lg transition font-semibold text-primary-foreground mt-2"
+                            className="w-full"
                         >
                             Gửi mã OTP
-                        </button>
+                        </Button>
                         </div>
                     )}
 
                     {lookupStep === 'otp' && (
                         <div className="space-y-4">
                         <div className="text-center mb-4">
-                            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/20 rounded-full mb-3">
-                            <Ticket size={32} className="text-primary" />
+                            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-3">
+                                <KeyRound size={32} className="text-primary" />
                             </div>
                             <p className="text-muted-foreground text-sm">
-                            Mã OTP đã được gửi đến email
+                                Mã OTP đã được gửi đến email
                             </p>
                             <p className="text-foreground font-semibold mt-1">{lookupEmail}</p>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                            Nhập mã OTP (6 số)
-                            </label>
-                            <input
-                            type="text"
-                            value={otpCode}
-                            onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, '').slice(0, 6);
-                                setOtpCode(value);
-                            }}
-                            placeholder="000000"
-                            maxLength={6}
-                            className="w-full px-4 py-3 bg-background border rounded-lg text-foreground text-center text-2xl font-mono tracking-widest placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            <Label htmlFor="otp-code" className="block text-sm font-medium text-foreground mb-2 text-center">
+                                Nhập mã OTP (6 số)
+                            </Label>
+                            <Input
+                                id="otp-code"
+                                type="text"
+                                value={otpCode}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                                    setOtpCode(value);
+                                }}
+                                placeholder="000000"
+                                maxLength={6}
+                                className="w-full text-center text-2xl font-mono tracking-[0.5em] placeholder:tracking-normal"
                             />
                         </div>
 
                         <div className="flex gap-3">
-                            <button
-                            onClick={() => setLookupStep('email')}
-                            className="flex-1 px-6 py-3 bg-muted hover:bg-accent border rounded-lg transition font-semibold text-foreground"
+                            <Button
+                                onClick={() => setLookupStep('email')}
+                                variant="outline"
+                                className="w-full"
                             >
-                            Quay lại
-                            </button>
-                            <button
-                            onClick={handleVerifyOTP}
-                            className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 rounded-lg transition font-semibold text-primary-foreground"
+                                Quay lại
+                            </Button>
+                            <Button
+                                onClick={handleVerifyOTP}
+                                className="w-full"
                             >
-                            Xác nhận
-                            </button>
+                                Xác nhận
+                            </Button>
                         </div>
 
-                        <button
+                        <Button
                             onClick={handleSendOTP}
-                            className="w-full text-sm text-muted-foreground hover:text-primary transition"
+                            variant="link"
+                            className="w-full text-sm text-muted-foreground hover:text-primary"
                         >
-                            Gửi lại mã OTP
-                        </button>
+                            Không nhận được mã? Gửi lại
+                        </Button>
                         </div>
                     )}
 
@@ -255,7 +295,7 @@ const Header = () => {
                         
                         <div className="bg-muted rounded-lg p-4 border">
                             <p className="text-muted-foreground text-sm mb-2">
-                            Danh sách vé từ <span className="font-semibold text-foreground">{lookupDateFrom}</span> đến <span className="font-semibold text-foreground">{lookupDateTo}</span> đã được gửi đến:
+                                Danh sách vé từ <span className="font-semibold text-foreground">{date?.from ? format(date.from, "LLL dd, y") : ''}</span> đến <span className="font-semibold text-foreground">{date?.to ? format(date.to, "LLL dd, y") : ''}</span> đã được gửi đến:
                             </p>
                             <p className="text-primary font-semibold">{lookupEmail}</p>
                         </div>
@@ -264,12 +304,12 @@ const Header = () => {
                             Vui lòng kiểm tra hộp thư (kể cả thư mục spam) để xem chi tiết vé đã đặt.
                         </p>
 
-                        <button
+                        <Button
                             onClick={closeLookupModal}
-                            className="w-full px-6 py-3 bg-primary hover:bg-primary/90 rounded-lg transition font-semibold text-primary-foreground mt-4"
+                            className="w-full mt-4"
                         >
                             Đóng
-                        </button>
+                        </Button>
                         </div>
                     )}
                     </div>
