@@ -108,8 +108,8 @@ const QuickBook = () => {
     };
 
     const QuickSelectItem = ({ number, children, ...props }: { number: number, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
-        <div className="flex items-center gap-2 text-gray-800 flex-1 min-w-[150px]">
-            <div className="flex-shrink-0 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center text-white text-sm font-bold">{number}</div>
+        <div className="flex items-center gap-3 text-white flex-1 min-w-[150px]">
+            <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-bold">{number}</div>
             <Select {...props}>
                 {children}
             </Select>
@@ -117,45 +117,46 @@ const QuickBook = () => {
     );
 
     return (
-        <div className="bg-white shadow-lg rounded-lg p-4 my-8 max-w-6xl mx-auto">
-            <div className="flex flex-wrap items-center gap-4">
-                <QuickSelectItem number={1} value={selectedMovie} onValueChange={setSelectedMovie}>
-                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
-                    <SelectContent>
-                        {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
-                            <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
+        <div className="bg-background/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                    <QuickSelectItem number={1} value={selectedMovie} onValueChange={setSelectedMovie}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
+                        <SelectContent>
+                            {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
+                                <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
+
+                    <QuickSelectItem number={2} value={selectedCinema} onValueChange={setSelectedCinema}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                        <SelectContent>
+                            {cinemas.map(cinema => (
+                                <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
+
+                    <QuickSelectItem number={3} value={selectedDate} onValueChange={setSelectedDate}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                        <SelectContent>
+                        {uniqueDates.map(date => (
+                            <SelectItem key={date} value={date}>{date}</SelectItem>
                         ))}
-                    </SelectContent>
-                </QuickSelectItem>
+                        </SelectContent>
+                    </QuickSelectItem>
 
-                <QuickSelectItem number={2} value={selectedCinema} onValueChange={setSelectedCinema}>
-                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
-                    <SelectContent>
-                        {cinemas.map(cinema => (
-                            <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </QuickSelectItem>
-
-                <QuickSelectItem number={3} value={selectedDate} onValueChange={setSelectedDate}>
-                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
-                    <SelectContent>
-                       {uniqueDates.map(date => (
-                           <SelectItem key={date} value={date}>{date}</SelectItem>
-                       ))}
-                    </SelectContent>
-                </QuickSelectItem>
-
-                <QuickSelectItem number={4} value={selectedShowtime} onValueChange={setSelectedShowtime}>
-                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn suất" /></SelectTrigger>
-                    <SelectContent>
-                        {availableShowtimes.map(st => (
-                            <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </QuickSelectItem>
-
-                <Button onClick={handleBuyTicket} className="bg-orange-400 hover:bg-orange-500 text-white font-bold w-full md:w-auto flex-grow" size="lg">
+                    <QuickSelectItem number={4} value={selectedShowtime} onValueChange={setSelectedShowtime}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                        <SelectContent>
+                            {availableShowtimes.map(st => (
+                                <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
+                </div>
+                 <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg">
                     Mua vé nhanh
                 </Button>
             </div>
