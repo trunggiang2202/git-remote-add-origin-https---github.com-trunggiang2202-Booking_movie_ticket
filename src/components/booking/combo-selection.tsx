@@ -27,7 +27,7 @@ export function ComboSelection({ combos, onComboChange }: ComboSelectionProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {combos.map((combo) => {
         const quantity = quantities[combo.id] || 0;
         return (
