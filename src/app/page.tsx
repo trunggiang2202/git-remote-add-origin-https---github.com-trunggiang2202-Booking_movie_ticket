@@ -69,7 +69,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
             </p>
             
             <div className="flex gap-2">
-              <Button asChild variant="outline" className="flex-1">
+              <Button asChild variant="outline" className="flex-1 text-black hover:text-black">
                 <a href={movie.trailerUrl} target="_blank" rel="noopener noreferrer">
                   <Play size={14} />
                   Trailer
