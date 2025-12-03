@@ -1,10 +1,10 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair } from 'lucide-react';
+import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import { MOVIES, GENRES, Movie, cinemas, showtimes as allShowtimes } from '@/lib/data';
+import { MOVIES, GENRES, Movie, cinemas, showtimes as allShowtimes, cities } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
@@ -97,6 +97,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
 const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | undefined, onMovieChange: (movieId: string) => void }) => {
     const router = useRouter();
     const { toast } = useToast();
+    const [selectedCity, setSelectedCity] = useState<string | undefined>();
     const [selectedCinema, setSelectedCinema] = useState<string | undefined>();
     const [selectedDate, setSelectedDate] = useState<string | undefined>();
     const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
@@ -104,23 +105,33 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
     const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
     
     const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
+    const availableCinemas = cinemas.filter(c => c.city === selectedCity);
     
     const uniqueDates = Array.from(
-      new Set(
-        availableShowtimes.map(s => {
-          // This is a simplified date logic. In a real app, you'd have dates associated with showtimes.
-          const date = new Date(); 
-          const todayStr = date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-          return todayStr;
-        })
-      )
-    );
+        new Set(
+          availableShowtimes.map(s => {
+            const date = new Date();
+            if (s.dayOffset) {
+              date.setDate(date.getDate() + s.dayOffset);
+            }
+            return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+          })
+        )
+      );
+
+    useEffect(() => {
+        setSelectedCity(undefined);
+        setSelectedCinema(undefined);
+        setSelectedDate(undefined);
+        setSelectedShowtime(undefined);
+    }, [selectedMovie]);
 
     useEffect(() => {
         setSelectedCinema(undefined);
         setSelectedDate(undefined);
         setSelectedShowtime(undefined);
-    }, [selectedMovie]);
+    }, [selectedCity]);
+
 
     useEffect(() => {
         setSelectedDate(undefined);
@@ -168,7 +179,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
     return (
         <>
             <div className="my-8 max-w-6xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 w-full">
                     <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={onMovieChange}>
                         <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
                         <SelectContent>
@@ -178,10 +189,19 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                         </SelectContent>
                     </QuickSelectItem>
 
-                    <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                    <QuickSelectItem icon={MapPin} value={selectedCity} onValueChange={setSelectedCity}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn thành phố" /></SelectTrigger>
                         <SelectContent>
-                            {cinemas.map(cinema => (
+                            {cities.map(city => (
+                                <SelectItem key={city} value={city}>{city}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
+
+                    <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedCity}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                        <SelectContent>
+                            {availableCinemas.map(cinema => (
                                 <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
                             ))}
                         </SelectContent>
@@ -654,3 +674,5 @@ const MovieBookingHome = () => {
 };
 
 export default MovieBookingHome;
+
+    
