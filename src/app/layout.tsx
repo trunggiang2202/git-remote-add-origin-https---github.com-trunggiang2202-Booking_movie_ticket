@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import Header from '@/components/layout/header';
 
 export const metadata: Metadata = {
   title: 'CinemaBooking - Your Ultimate Movie Booking Platform',
@@ -24,6 +25,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased bg-black text-white">
         <div className="relative flex min-h-screen flex-col bg-background">
+          <Header />
           <main className="flex-1">{children}</main>
         </div>
         <Toaster />
