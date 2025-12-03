@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Play, Ticket, X, ChevronDown, Film, Calendar, Clock, Building } from 'lucide-react';
+import { Search, Play, Ticket, X, ChevronDown, Film, Calendar, Clock, Building, Armchair } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -8,6 +8,9 @@ import { MOVIES, GENRES, Movie, cinemas, showtimes as allShowtimes } from '@/lib
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { SeatSelection } from '@/components/booking/seat-selection';
+import { useToast } from '@/hooks/use-toast';
 
 const MovieCard = ({ movie }: { movie: Movie }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -93,79 +96,149 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
 
 const QuickBook = () => {
     const router = useRouter();
+    const { toast } = useToast();
     const [selectedMovie, setSelectedMovie] = useState<string | undefined>();
     const [selectedCinema, setSelectedCinema] = useState<string | undefined>();
     const [selectedDate, setSelectedDate] = useState<string | undefined>();
     const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
-
-    const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
-    const uniqueDates = Array.from(new Set(availableShowtimes.map(s => {
-        const date = new Date();
-        const [hours, minutes] = s.time.split(':');
-        date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-        return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    })));
+    const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
+    const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
     
+    const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
+    
+    const uniqueDates = Array.from(
+      new Set(
+        availableShowtimes.map(s => {
+          const date = new Date(); // You might want to handle dates more robustly
+          const [hours, minutes] = s.time.split(':');
+          date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+          return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        })
+      )
+    );
+
+    useEffect(() => {
+        setSelectedCinema(undefined);
+        setSelectedDate(undefined);
+        setSelectedShowtime(undefined);
+    }, [selectedMovie]);
+
+    useEffect(() => {
+        setSelectedDate(undefined);
+        setSelectedShowtime(undefined);
+    }, [selectedCinema]);
+
+    useEffect(() => {
+        setSelectedShowtime(undefined);
+    }, [selectedDate]);
+
+    const handleShowtimeSelect = (showtimeId: string) => {
+        setSelectedShowtime(showtimeId);
+        setIsSeatModalOpen(true);
+    };
+
+    const handleProceedToBooking = () => {
+        if (selectedSeats.length === 0) {
+            toast({
+                variant: 'destructive',
+                title: 'Vui lòng chọn ít nhất một ghế',
+            });
+            return;
+        }
+        setIsSeatModalOpen(false);
+        router.push(`/book/${selectedMovie}`);
+    };
+
     const handleBuyTicket = () => {
         if (selectedMovie) {
             router.push(`/book/${selectedMovie}`);
         }
     };
 
-    const QuickSelectItem = ({ number, children, ...props }: { number: number, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
-        <div className="flex items-center gap-3 text-white flex-1 min-w-[150px]">
-            <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-bold">{number}</div>
+    const QuickSelectItem = ({ icon: Icon, children, ...props }: { icon: React.ElementType, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
+        <div className="flex items-center gap-3 text-white flex-1 min-w-[150px] relative">
+            <Icon className="w-5 h-5 text-primary absolute left-3 top-1/2 -translate-y-1/2 z-10" />
             <Select {...props}>
                 {children}
             </Select>
         </div>
     );
 
+    const movie = MOVIES.find(m => m.id === selectedMovie);
+
     return (
-        <div className="bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
-            <div className="flex flex-col md:flex-row items-center gap-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-                    <QuickSelectItem number={1} value={selectedMovie} onValueChange={setSelectedMovie}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
-                        <SelectContent>
-                            {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
-                                <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </QuickSelectItem>
+        <>
+            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
+                <div className="flex flex-col md:flex-row items-center gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                        <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={setSelectedMovie}>
+                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
+                            <SelectContent>
+                                {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
+                                    <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </QuickSelectItem>
 
-                    <QuickSelectItem number={2} value={selectedCinema} onValueChange={setSelectedCinema}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
-                        <SelectContent>
-                            {cinemas.map(cinema => (
-                                <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </QuickSelectItem>
+                        <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
+                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                            <SelectContent>
+                                {cinemas.map(cinema => (
+                                    <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </QuickSelectItem>
 
-                    <QuickSelectItem number={3} value={selectedDate} onValueChange={setSelectedDate}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
-                        <SelectContent>
-                        {uniqueDates.map(date => (
-                            <SelectItem key={date} value={date}>{date}</SelectItem>
-                        ))}
-                        </SelectContent>
-                    </QuickSelectItem>
+                        <QuickSelectItem icon={Calendar} value={selectedDate} onValueChange={setSelectedDate}>
+                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                            <SelectContent>
+                            {uniqueDates.length > 0 ? uniqueDates.map(date => (
+                                <SelectItem key={date} value={date}>{date}</SelectItem>
+                            )) : <SelectItem value="no-dates" disabled>Không có ngày chiếu</SelectItem>}
+                            </SelectContent>
+                        </QuickSelectItem>
 
-                    <QuickSelectItem number={4} value={selectedShowtime} onValueChange={setSelectedShowtime}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
-                        <SelectContent>
-                            {availableShowtimes.map(st => (
-                                <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </QuickSelectItem>
+                        <QuickSelectItem icon={Clock} value={selectedShowtime} onValueChange={handleShowtimeSelect}>
+                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                            <SelectContent>
+                                {availableShowtimes.length > 0 ? availableShowtimes.map(st => (
+                                    <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
+                                )) : <SelectItem value="no-showtimes" disabled>Không có suất chiếu</SelectItem>}
+                            </SelectContent>
+                        </QuickSelectItem>
+                    </div>
+                    <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg" disabled={!selectedMovie}>
+                        Mua vé
+                    </Button>
                 </div>
-                 <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg" disabled={!selectedShowtime}>
-                    Mua vé nhanh
-                </Button>
             </div>
-        </div>
+            <Dialog open={isSeatModalOpen} onOpenChange={setIsSeatModalOpen}>
+                <DialogContent className="max-w-4xl bg-gray-900 border-gray-800 text-white">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl flex items-center">
+                            <Ticket className="mr-3 text-primary" />
+                            Chọn Ghế - {movie?.title}
+                        </DialogTitle>
+                         <DialogClose className="absolute left-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Close</span>
+                        </DialogClose>
+                    </DialogHeader>
+                    <div className="my-4">
+                        <SeatSelection onSeatsChange={(seats) => setSelectedSeats(seats)} />
+                    </div>
+                    <div className="flex justify-between items-center bg-gray-800 p-4 rounded-b-lg -m-6 mt-6">
+                        <div className="flex items-center gap-2">
+                            <Armchair className="text-primary"/>
+                            <span className="font-bold text-lg">{selectedSeats.length} ghế đã chọn</span>
+                        </div>
+                        <Button onClick={handleProceedToBooking} disabled={selectedSeats.length === 0}>
+                            Tiếp tục <Ticket className="ml-2"/>
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 };
 
@@ -581,3 +654,5 @@ const MovieBookingHome = () => {
 };
 
 export default MovieBookingHome;
+
+    

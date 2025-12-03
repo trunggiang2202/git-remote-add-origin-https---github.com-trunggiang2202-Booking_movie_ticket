@@ -8,7 +8,7 @@ import { Armchair } from 'lucide-react';
 const SEAT_PRICE = 120000;
 
 interface SeatSelectionProps {
-  onSeatsChange: (seats: string[], totalPrice: number) => void;
+  onSeatsChange: (seats: string[], totalPrice?: number) => void;
 }
 
 // Generating a mock layout
@@ -31,52 +31,60 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
       newSelectedSeats.add(seatId);
     }
     setSelectedSeats(newSelectedSeats);
-    onSeatsChange(Array.from(newSelectedSeats), newSelectedSeats.size * SEAT_PRICE);
+    onSeatsChange(Array.from(newSelectedSeats).sort(), newSelectedSeats.size * SEAT_PRICE);
   };
 
+  const isSeatInPair = (col: number) => col >= 5 && col <= 8;
+  const isVipRow = (row: string) => row >= 'D' && row <= 'F';
+
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Select Your Seats</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center">
+    <div className="w-full">
         <div className="w-full bg-muted-foreground/20 text-center py-2 mb-8 rounded">
           SCREEN
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5 items-center">
           {rows.map((row) => (
-            <div key={row} className="flex gap-2 justify-center">
+            <div key={row} className="flex gap-1.5 md:gap-2.5 justify-center items-center">
+               <div className="w-6 text-center font-bold text-gray-400">{row}</div>
               {cols.map((col) => {
                 const seatId = `${row}${col}`;
                 const isBooked = bookedSeats.has(seatId);
                 const isSelected = selectedSeats.has(seatId);
+                const isVip = isVipRow(row);
+                
                 return (
-                  <Button
+                  <button
                     key={seatId}
-                    variant={isSelected ? 'default' : 'outline'}
-                    size="icon"
-                    className={cn(
-                      "w-8 h-8 md:w-10 md:h-10",
-                      isBooked && 'bg-destructive text-destructive-foreground cursor-not-allowed hover:bg-destructive',
-                      isSelected && 'bg-primary hover:bg-primary/90'
-                    )}
+                    aria-label={`Seat ${seatId}`}
                     onClick={() => handleSeatClick(seatId)}
                     disabled={isBooked}
-                    aria-label={`Seat ${seatId}`}
+                    className={cn(
+                      "w-7 h-7 md:w-8 md:h-8 rounded-md transition-colors flex-shrink-0",
+                      "border-2",
+                      isBooked
+                        ? "bg-destructive text-destructive-foreground cursor-not-allowed"
+                        : isSelected
+                        ? "bg-primary border-primary-foreground"
+                        : isVip ? "border-yellow-500 hover:bg-yellow-500/20" : "border-gray-600 hover:bg-gray-700/50",
+                      isSeatInPair(col) && "mr-3"
+                    )}
                   >
-                    {col}
-                  </Button>
+                  </button>
                 );
               })}
+              <div className="w-6 text-center font-bold text-gray-400">{row}</div>
             </div>
           ))}
         </div>
-        <div className="flex justify-center gap-6 mt-8 text-sm">
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded border"></div>Available</div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-8 text-sm">
+            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded border-2 border-gray-600"></div>Standard</div>
+            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded border-2 border-yellow-500"></div>VIP</div>
             <div className="flex items-center gap-2"><div className="w-4 h-4 rounded bg-primary"></div>Selected</div>
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded bg-destructive"></div>Booked</div>
+            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded bg-destructive relative"><X className="w-3 h-3 absolute inset-0 m-auto"/></div>Booked</div>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
+
+    
