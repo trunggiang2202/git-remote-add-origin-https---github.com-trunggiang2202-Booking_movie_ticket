@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { SeatSelection } from '@/components/booking/seat-selection';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId: string) => void }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -68,10 +69,12 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
             </p>
             
             <div className="flex gap-2">
-              <a href={movie.trailerUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-3 py-2 rounded-lg text-xs font-semibold transition border border-white/30">
-                <Play size={14} />
-                Trailer
-              </a>
+              <Button asChild variant="outline" className="flex-1">
+                <a href={movie.trailerUrl} target="_blank" rel="noopener noreferrer">
+                  <Play size={14} />
+                  Trailer
+                </a>
+              </Button>
               <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/90 px-3 py-2 rounded-lg text-xs font-semibold transition">
                 <Ticket size={14} />
                 Đặt vé
@@ -184,7 +187,10 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
 
     return (
         <>
-            <div className="my-8 max-w-6xl mx-auto">
+            <div className={cn(
+              "my-8 max-w-6xl mx-auto p-4 rounded-xl transition-all duration-300",
+              selectedMovie && "border-2 border-primary shadow-lg shadow-primary/20"
+            )}>
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-4 w-full">
                     <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={onMovieChange}>
                         <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
@@ -376,7 +382,7 @@ const MovieBookingHome = () => {
                         </span>
                     )}
                     </span>
-                    <ChevronDown size={16} className={`transition-transform text-muted-foreground ${genreDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`transition-transform text-muted-foreground ${genreDropdownown ? 'rotate-180' : ''}`} />
                 </button>
 
                 {genreDropdownOpen && (
