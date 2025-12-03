@@ -149,12 +149,6 @@ const QuickBook = () => {
         router.push(`/book/${selectedMovie}`);
     };
 
-    const handleBuyTicket = () => {
-        if (selectedMovie) {
-            router.push(`/book/${selectedMovie}`);
-        }
-    };
-
     const QuickSelectItem = ({ icon: Icon, children, ...props }: { icon: React.ElementType, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
         <div className="flex items-center gap-3 text-white flex-1 min-w-[150px] relative">
             <Icon className="w-5 h-5 text-primary absolute left-3 top-1/2 -translate-y-1/2 z-10" />
@@ -168,48 +162,43 @@ const QuickBook = () => {
 
     return (
         <>
-            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
-                <div className="flex flex-col md:flex-row items-center gap-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-                        <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={setSelectedMovie}>
-                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
-                            <SelectContent>
-                                {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
-                                    <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </QuickSelectItem>
+            <div className="my-8 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                    <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={setSelectedMovie}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
+                        <SelectContent>
+                            {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
+                                <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
 
-                        <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
-                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
-                            <SelectContent>
-                                {cinemas.map(cinema => (
-                                    <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </QuickSelectItem>
+                    <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                        <SelectContent>
+                            {cinemas.map(cinema => (
+                                <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </QuickSelectItem>
 
-                        <QuickSelectItem icon={Calendar} value={selectedDate} onValueChange={setSelectedDate}>
-                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
-                            <SelectContent>
-                            {uniqueDates.length > 0 ? uniqueDates.map(date => (
-                                <SelectItem key={date} value={date}>{date}</SelectItem>
-                            )) : <SelectItem value="no-dates" disabled>Không có ngày chiếu</SelectItem>}
-                            </SelectContent>
-                        </QuickSelectItem>
+                    <QuickSelectItem icon={Calendar} value={selectedDate} onValueChange={setSelectedDate}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                        <SelectContent>
+                        {uniqueDates.length > 0 ? uniqueDates.map(date => (
+                            <SelectItem key={date} value={date}>{date}</SelectItem>
+                        )) : <SelectItem value="no-dates" disabled>Không có ngày chiếu</SelectItem>}
+                        </SelectContent>
+                    </QuickSelectItem>
 
-                        <QuickSelectItem icon={Clock} value={selectedShowtime} onValueChange={handleShowtimeSelect}>
-                            <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
-                            <SelectContent>
-                                {availableShowtimes.length > 0 ? availableShowtimes.map(st => (
-                                    <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
-                                )) : <SelectItem value="no-showtimes" disabled>Không có suất chiếu</SelectItem>}
-                            </SelectContent>
-                        </QuickSelectItem>
-                    </div>
-                    <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg" disabled={!selectedMovie}>
-                        Mua vé
-                    </Button>
+                    <QuickSelectItem icon={Clock} value={selectedShowtime} onValueChange={handleShowtimeSelect}>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                        <SelectContent>
+                            {availableShowtimes.length > 0 ? availableShowtimes.map(st => (
+                                <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
+                            )) : <SelectItem value="no-showtimes" disabled>Không có suất chiếu</SelectItem>}
+                        </SelectContent>
+                    </QuickSelectItem>
                 </div>
             </div>
             <Dialog open={isSeatModalOpen} onOpenChange={setIsSeatModalOpen}>
