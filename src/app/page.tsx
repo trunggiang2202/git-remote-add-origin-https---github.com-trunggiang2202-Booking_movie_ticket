@@ -99,7 +99,12 @@ const QuickBook = () => {
     const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
 
     const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
-    const uniqueDates = Array.from(new Set(availableShowtimes.map(s => new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }))));
+    const uniqueDates = Array.from(new Set(availableShowtimes.map(s => {
+        const date = new Date();
+        const [hours, minutes] = s.time.split(':');
+        date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+        return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    })));
     
     const handleBuyTicket = () => {
         if (selectedMovie) {
@@ -117,7 +122,7 @@ const QuickBook = () => {
     );
 
     return (
-        <div className="bg-background/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
+        <div className="bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4 my-8 max-w-6xl mx-auto">
             <div className="flex flex-col md:flex-row items-center gap-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
                     <QuickSelectItem number={1} value={selectedMovie} onValueChange={setSelectedMovie}>
@@ -139,7 +144,7 @@ const QuickBook = () => {
                     </QuickSelectItem>
 
                     <QuickSelectItem number={3} value={selectedDate} onValueChange={setSelectedDate}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
                         <SelectContent>
                         {uniqueDates.map(date => (
                             <SelectItem key={date} value={date}>{date}</SelectItem>
@@ -148,7 +153,7 @@ const QuickBook = () => {
                     </QuickSelectItem>
 
                     <QuickSelectItem number={4} value={selectedShowtime} onValueChange={setSelectedShowtime}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary"><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
                         <SelectContent>
                             {availableShowtimes.map(st => (
                                 <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
@@ -156,7 +161,7 @@ const QuickBook = () => {
                         </SelectContent>
                     </QuickSelectItem>
                 </div>
-                 <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg">
+                 <Button onClick={handleBuyTicket} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold w-full md:w-auto flex-grow mt-4 md:mt-0" size="lg" disabled={!selectedShowtime}>
                     Mua vé nhanh
                 </Button>
             </div>
