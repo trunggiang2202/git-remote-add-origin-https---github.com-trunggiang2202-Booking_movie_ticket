@@ -97,10 +97,10 @@ function CheckoutPage() {
 
   if (!movie || !cinema || !showtime) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-black text-white">
+      <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
         <div className="text-center">
-            <h1 className="text-2xl font-bold text-red-500">Lỗi Tải Thông Tin</h1>
-            <p className="text-gray-400 mt-2">Không thể tải thông tin vé. Vui lòng thử lại.</p>
+            <h1 className="text-2xl font-bold text-destructive">Lỗi Tải Thông Tin</h1>
+            <p className="text-muted-foreground mt-2">Không thể tải thông tin vé. Vui lòng thử lại.</p>
             <Button onClick={() => window.history.back()} className="mt-4">Quay Lại</Button>
         </div>
       </div>
@@ -108,9 +108,9 @@ function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white font-body">
+    <div className="min-h-screen bg-background text-foreground font-body">
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-center mb-8 text-white flex items-center justify-center gap-3">
+        <h1 className="text-3xl font-bold text-center mb-8 text-foreground flex items-center justify-center gap-3">
           <Ticket className="text-primary" /> Thanh Toán
         </h1>
 
@@ -118,13 +118,13 @@ function CheckoutPage() {
           {/* Left Side: Form and Combos */}
           <div className="lg:col-span-2 space-y-8">
             {/* Customer Info */}
-            <div className="bg-card p-6 rounded-lg border border-gray-800">
+            <div className="bg-card p-6 rounded-lg border">
                 <h2 className="text-xl font-semibold mb-4 flex items-center"><User className="mr-3 text-primary"/>Thông Tin Khách Hàng</h2>
                 <form className="space-y-4 mb-6">
                     <div>
-                        <Label htmlFor="name" className="text-gray-400">Họ và tên</Label>
+                        <Label htmlFor="name" className="text-muted-foreground">Họ và tên</Label>
                         <div className="relative mt-1">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18}/>
                             <Input
                                 type="text"
                                 id="name"
@@ -132,15 +132,15 @@ function CheckoutPage() {
                                 placeholder="Nguyễn Văn A"
                                 value={customerInfo.name}
                                 onChange={handleInputChange}
-                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                className="pl-10 bg-background focus:ring-primary"
                                 disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
                     <div>
-                        <Label htmlFor="email" className="text-gray-400">Email</Label>
+                        <Label htmlFor="email" className="text-muted-foreground">Email</Label>
                          <div className="relative mt-1">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18}/>
                             <Input
                                 type="email"
                                 id="email"
@@ -148,15 +148,15 @@ function CheckoutPage() {
                                 placeholder="example@email.com"
                                 value={customerInfo.email}
                                 onChange={handleInputChange}
-                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                className="pl-10 bg-background focus:ring-primary"
                                 disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
                     <div>
-                        <Label htmlFor="phone" className="text-gray-400">Số điện thoại</Label>
+                        <Label htmlFor="phone" className="text-muted-foreground">Số điện thoại</Label>
                         <div className="relative mt-1">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18}/>
                             <Input
                                 type="tel"
                                 id="phone"
@@ -164,37 +164,37 @@ function CheckoutPage() {
                                 placeholder="09xxxxxxxx"
                                 value={customerInfo.phone}
                                 onChange={handleInputChange}
-                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                                className="pl-10 bg-background focus:ring-primary"
                                 disabled={isBookingSuccessful}
                             />
                         </div>
                     </div>
                 </form>
 
-                <Alert className="bg-gray-800 border-gray-700">
+                <Alert className="bg-muted/50 border">
                     <Info className="h-4 w-4 text-primary" />
                     <AlertTitle className="text-primary/90">Lưu ý</AlertTitle>
-                    <AlertDescription className="text-gray-400">
+                    <AlertDescription className="text-muted-foreground">
                         Quý khách vui lòng nhập đúng thông tin, vé sẽ được gửi qua email nếu thanh toán thành công. Nếu có sự cố xảy ra chúng tôi sẽ liên hệ cho bạn qua số điện thoại.
                     </AlertDescription>
                 </Alert>
             </div>
 
             {/* Combo Selection */}
-            <div className="bg-card p-6 rounded-lg border border-gray-800">
+            <div className="bg-card p-6 rounded-lg border">
               <h2 className="text-xl font-semibold mb-4">Chọn Combo</h2>
               <ComboSelection combos={allCombos} onComboChange={handleComboChange} />
             </div>
 
             {/* Payment Method */}
-            <div className="bg-card p-6 rounded-lg border border-gray-800">
+            <div className="bg-card p-6 rounded-lg border">
                 <h2 className="text-xl font-semibold mb-4 flex items-center"><CreditCard className="mr-3 text-primary"/>Phương Thức Thanh Toán</h2>
                 <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3" disabled={isBookingSuccessful}>
                     <Label
                         htmlFor="credit-card"
                         className={cn(
                         "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
-                        paymentMethod === 'credit-card' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        paymentMethod === 'credit-card' ? 'bg-accent border-primary' : 'bg-background hover:bg-accent/50'
                         )}
                     >
                         <RadioGroupItem value="credit-card" id="credit-card" />
@@ -205,7 +205,7 @@ function CheckoutPage() {
                         htmlFor="e-wallet"
                         className={cn(
                         "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
-                        paymentMethod === 'e-wallet' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        paymentMethod === 'e-wallet' ? 'bg-accent border-primary' : 'bg-background hover:bg-accent/50'
                         )}
                     >
                         <RadioGroupItem value="e-wallet" id="e-wallet" />
@@ -216,7 +216,7 @@ function CheckoutPage() {
                         htmlFor="bank-transfer"
                         className={cn(
                         "flex items-center gap-4 rounded-lg border p-4 cursor-pointer transition-colors",
-                        paymentMethod === 'bank-transfer' ? 'bg-accent border-primary' : 'border-gray-700 bg-gray-800 hover:bg-gray-700/50'
+                        paymentMethod === 'bank-transfer' ? 'bg-accent border-primary' : 'bg-background hover:bg-accent/50'
                         )}
                     >
                         <RadioGroupItem value="bank-transfer" id="bank-transfer" />
@@ -261,7 +261,7 @@ function CheckoutPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex flex-col items-center justify-center space-y-4">
-             <p className="text-sm text-gray-400">Tự động chuyển về trang chủ sau {countdown}s</p>
+             <p className="text-sm text-muted-foreground">Tự động chuyển về trang chủ sau {countdown}s</p>
              <Progress value={100} className="w-[60%] animate-progress-countdown" />
           </div>
         </AlertDialogContent>
@@ -272,10 +272,8 @@ function CheckoutPage() {
 
 export default function CheckoutPageWrapper() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-black text-white">Đang tải...</div>}>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-background text-foreground">Đang tải...</div>}>
       <CheckoutPage />
     </Suspense>
   );
 }
-
-    

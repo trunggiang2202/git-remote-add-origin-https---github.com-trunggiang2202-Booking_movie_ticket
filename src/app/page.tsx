@@ -25,7 +25,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         zIndex: isHovered ? 10 : 1
       }}
     >
-      <div className="relative overflow-hidden rounded-xl border border-gray-800">
+      <div className="relative overflow-hidden rounded-xl border">
         <Image
           src={movie.posterUrl}
           alt={movie.title}
@@ -36,7 +36,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent p-3">
           <h3 className="text-white font-semibold text-base line-clamp-1">{movie.title}</h3>
-          <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
+          <div className="flex items-center gap-2 text-xs text-gray-300 mt-1">
             <span>{movie.duration} phút</span>
             <span>•</span>
             <span className="flex items-center gap-1">⭐ {movie.rating}</span>
@@ -44,7 +44,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         </div>
         
         <div
-          className={`absolute inset-0 bg-gradient-to-t from-black via-black/95 to-black/80 transition-opacity duration-300 ${
+          className={`absolute inset-0 bg-black/90 transition-opacity duration-300 ${
             isHovered ? 'opacity-100' : 'opacity-0'
           }`}
         >
@@ -53,7 +53,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
             
             <div className="flex flex-wrap gap-1.5 mb-2">
               {movie.genre.slice(0, 3).map(genre => (
-                <span key={genre} className="text-xs bg-red-600/80 px-2 py-0.5 rounded-full font-medium">
+                <span key={genre} className="text-xs bg-primary/80 px-2 py-0.5 rounded-full font-medium">
                   {genre}
                 </span>
               ))}
@@ -68,11 +68,11 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
             </p>
             
             <div className="flex gap-2">
-              <a href={movie.trailerUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 bg-gray-800/90 hover:bg-gray-700 backdrop-blur-sm px-3 py-2 rounded-lg text-xs font-semibold transition border border-gray-700">
+              <a href={movie.trailerUrl} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 bg-secondary hover:bg-secondary/80 backdrop-blur-sm px-3 py-2 rounded-lg text-xs font-semibold transition border">
                 <Play size={14} />
                 Trailer
               </a>
-              <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg text-xs font-semibold transition">
+              <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/90 px-3 py-2 rounded-lg text-xs font-semibold transition">
                 <Ticket size={14} />
                 Đặt vé
               </button>
@@ -81,12 +81,12 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         </div>
 
         {movie.status === "coming-soon" && (
-          <div className="absolute top-3 right-3 bg-red-600 text-white px-2.5 py-1 rounded-full text-xs font-bold">
+          <div className="absolute top-3 right-3 bg-primary text-primary-foreground px-2.5 py-1 rounded-full text-xs font-bold">
             Sắp chiếu
           </div>
         )}
 
-        <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-sm px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 border border-gray-800">
+        <div className="absolute top-3 left-3 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 border border-white/20 text-white">
           ⭐ {movie.rating}
         </div>
       </div>
@@ -172,7 +172,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
   };
 
     const QuickSelectItem = ({ icon: Icon, children, ...props }: { icon: React.ElementType, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
-        <div className="flex items-center gap-3 text-white flex-1 min-w-[150px] relative">
+        <div className="flex items-center gap-3 text-foreground flex-1 min-w-[150px] relative">
             <Icon className="w-5 h-5 text-primary absolute left-3 top-1/2 -translate-y-1/2 z-10" />
             <Select {...props}>
                 {children}
@@ -187,7 +187,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
             <div className="my-8 max-w-6xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-4 w-full">
                     <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={onMovieChange}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
+                        <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
                         <SelectContent>
                             {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
                                 <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
@@ -196,7 +196,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                     </QuickSelectItem>
 
                     <QuickSelectItem icon={MapPin} value={selectedCity} onValueChange={setSelectedCity}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn thành phố" /></SelectTrigger>
+                        <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie}><SelectValue placeholder="Chọn thành phố" /></SelectTrigger>
                         <SelectContent>
                             {cities.map(city => (
                                 <SelectItem key={city} value={city}>{city}</SelectItem>
@@ -205,7 +205,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                     </QuickSelectItem>
 
                     <QuickSelectItem icon={Building} value={selectedCinema} onValueChange={setSelectedCinema}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedCity}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                        <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedCity}><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
                         <SelectContent>
                             {availableCinemas.map(cinema => (
                                 <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
@@ -214,7 +214,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                     </QuickSelectItem>
 
                     <QuickSelectItem icon={Calendar} value={selectedDate} onValueChange={setSelectedDate}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                        <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedMovie || !selectedCinema}><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
                         <SelectContent>
                         {uniqueDates.length > 0 ? uniqueDates.map(date => (
                             <SelectItem key={date} value={date}>{date}</SelectItem>
@@ -223,7 +223,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                     </QuickSelectItem>
 
                     <QuickSelectItem icon={Clock} value={selectedShowtime} onValueChange={handleShowtimeSelect}>
-                        <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                        <SelectTrigger className="w-full bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
                         <SelectContent>
                             {availableShowtimes
                                 .filter(st => {
@@ -241,7 +241,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                 </div>
             </div>
             <Dialog open={isSeatModalOpen} onOpenChange={setIsSeatModalOpen}>
-                <DialogContent className="max-w-4xl bg-gray-900 border-gray-800 text-white">
+                <DialogContent className="max-w-4xl bg-background border text-foreground">
                     <DialogHeader className="text-center">
                         <DialogTitle className="text-2xl flex items-center justify-center">
                             <Ticket className="mr-3 text-primary" />
@@ -258,11 +258,11 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                             setTotalPrice(price || 0);
                         }} />
                     </div>
-                    <div className="flex justify-between items-center bg-gray-800 p-4 rounded-b-lg -m-6 mt-6">
+                    <div className="flex justify-between items-center bg-muted/50 p-4 rounded-b-lg -m-6 mt-6">
                         <div className="flex items-center gap-2">
                             <Armchair className="text-primary"/>
                             <span className="font-bold text-lg">{selectedSeats.length} ghế đã chọn</span>
-                            <span className="text-sm text-gray-400">({totalPrice.toLocaleString('vi-VN')}đ)</span>
+                            <span className="text-sm text-muted-foreground">({totalPrice.toLocaleString('vi-VN')}đ)</span>
                         </div>
                         <Button onClick={handleProceedToBooking} disabled={selectedSeats.length === 0}>
                             Tiếp tục <Ticket className="ml-2"/>
@@ -330,14 +330,14 @@ const MovieBookingHome = () => {
   });
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="bg-gradient-to-b from-black to-gray-950 border-b border-gray-900">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="bg-muted/50 border-b">
         <div className="container mx-auto px-4 py-5">
           <QuickBook selectedMovie={quickBookMovie} onMovieChange={setQuickBookMovie} />
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 bg-gradient-to-b from-gray-950 to-black">
+      <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
             <div className="flex items-center gap-3 flex-wrap">
                 <div className="flex gap-2">
@@ -345,8 +345,8 @@ const MovieBookingHome = () => {
                     onClick={() => setSelectedTab('now-playing')}
                     className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
                     selectedTab === 'now-playing'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-accent border'
                     }`}
                 >
                     Đang chiếu
@@ -355,8 +355,8 @@ const MovieBookingHome = () => {
                     onClick={() => setSelectedTab('coming-soon')}
                     className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
                     selectedTab === 'coming-soon'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-accent border'
                     }`}
                 >
                     Sắp chiếu
@@ -366,42 +366,42 @@ const MovieBookingHome = () => {
                 <div className="relative" ref={dropdownRef}>
                 <button
                     onClick={() => setGenreDropdownOpen(!genreDropdownOpen)}
-                    className="flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-800 rounded-lg font-medium transition text-sm border border-gray-800"
+                    className="flex items-center gap-2 px-4 py-2 bg-card hover:bg-accent rounded-lg font-medium transition text-sm border"
                 >
-                    <span className="text-gray-300">
+                    <span className="text-foreground">
                     Thể loại
                     {selectedGenres.length > 0 && (
-                        <span className="ml-2 px-2 py-0.5 bg-red-600 rounded-full text-xs text-white">
+                        <span className="ml-2 px-2 py-0.5 bg-primary rounded-full text-xs text-primary-foreground">
                         {selectedGenres.length}
                         </span>
                     )}
                     </span>
-                    <ChevronDown size={16} className={`transition-transform text-gray-400 ${genreDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`transition-transform text-muted-foreground ${genreDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {genreDropdownOpen && (
-                    <div className="absolute top-full mt-2 left-0 w-64 bg-gray-900 backdrop-blur-xl rounded-xl shadow-2xl border border-gray-800 max-h-80 overflow-y-auto z-30">
+                    <div className="absolute top-full mt-2 left-0 w-64 bg-card rounded-xl shadow-lg border max-h-80 overflow-y-auto z-30">
                     <div className="p-2">
                         {GENRES.map(genre => (
                         <label
                             key={genre}
-                            className="flex items-center gap-3 px-3 py-2.5 hover:bg-gray-800 rounded-lg cursor-pointer transition"
+                            className="flex items-center gap-3 px-3 py-2.5 hover:bg-accent rounded-lg cursor-pointer transition"
                         >
                             <input
                             type="checkbox"
                             checked={selectedGenres.includes(genre)}
                             onChange={() => toggleGenre(genre)}
-                            className="w-4 h-4 rounded border-gray-700 text-red-600 focus:ring-red-600 focus:ring-offset-gray-900 bg-gray-800"
+                            className="w-4 h-4 rounded border-border text-primary focus:ring-primary focus:ring-offset-card bg-card"
                             />
-                            <span className="text-sm text-gray-300">{genre}</span>
+                            <span className="text-sm text-foreground">{genre}</span>
                         </label>
                         ))}
                     </div>
                     {selectedGenres.length > 0 && (
-                        <div className="border-t border-gray-800 p-2">
+                        <div className="border-t p-2">
                         <button
                             onClick={clearFilters}
-                            className="w-full px-3 py-2 text-sm text-red-500 hover:bg-gray-800 rounded-lg transition"
+                            className="w-full px-3 py-2 text-sm text-destructive hover:bg-accent rounded-lg transition"
                         >
                             Xóa tất cả bộ lọc
                         </button>
@@ -416,12 +416,12 @@ const MovieBookingHome = () => {
                     {selectedGenres.map(genre => (
                     <span
                         key={genre}
-                        className="flex items-center gap-1.5 px-3 py-1 bg-red-600 rounded-full text-sm font-medium"
+                        className="flex items-center gap-1.5 px-3 py-1 bg-primary text-primary-foreground rounded-full text-sm font-medium"
                     >
                         {genre}
                         <button
                         onClick={() => toggleGenre(genre)}
-                        className="hover:bg-red-700 rounded-full p-0.5 transition"
+                        className="hover:bg-primary/80 rounded-full p-0.5 transition"
                         >
                         <X size={14} />
                         </button>
@@ -440,13 +440,13 @@ const MovieBookingHome = () => {
           </div>
         ) : (
           <div className="text-center py-20">
-            <div className="inline-block p-4 bg-gray-900 rounded-full mb-4 border border-gray-800">
-              <Film size={48} className="text-gray-600" />
+            <div className="inline-block p-4 bg-muted rounded-full mb-4 border">
+              <Film size={48} className="text-muted-foreground" />
             </div>
-            <p className="text-gray-400 text-lg">Không tìm thấy phim nào phù hợp</p>
+            <p className="text-muted-foreground text-lg">Không tìm thấy phim nào phù hợp</p>
             <button
               onClick={clearFilters}
-              className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition text-sm font-medium"
+              className="mt-4 px-6 py-2 bg-primary hover:bg-primary/90 rounded-lg transition text-sm font-medium text-primary-foreground"
             >
               Xóa bộ lọc
             </button>
@@ -465,5 +465,3 @@ export default function MovieBookingPage() {
         </Suspense>
     )
 }
-
-    

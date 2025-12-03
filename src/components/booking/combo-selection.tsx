@@ -31,18 +31,18 @@ export function ComboSelection({ combos, onComboChange }: ComboSelectionProps) {
       {combos.map((combo) => {
         const quantity = quantities[combo.id] || 0;
         return (
-            <div key={combo.id} className="bg-gray-800 p-4 rounded-lg flex items-center gap-4 border border-gray-700">
+            <div key={combo.id} className="bg-background p-4 rounded-lg flex items-center gap-4 border">
                 <Image src={combo.imageUrl} alt={combo.name} width={80} height={80} className="rounded-md object-cover"/>
                 <div className="flex-1">
-                    <h3 className="font-semibold text-white">{combo.name}</h3>
-                    <p className="text-xs text-gray-400">{combo.description}</p>
+                    <h3 className="font-semibold text-foreground">{combo.name}</h3>
+                    <p className="text-xs text-muted-foreground">{combo.description}</p>
                     <p className="font-bold text-primary mt-1">{combo.price.toLocaleString('vi-VN')}đ</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button 
                         size="icon" 
                         variant="outline" 
-                        className="w-8 h-8 bg-gray-700 border-gray-600 hover:bg-gray-600"
+                        className="w-8 h-8"
                         onClick={() => handleQuantityChange(combo.id, -1)}
                         disabled={quantity === 0}
                     >
@@ -52,7 +52,7 @@ export function ComboSelection({ combos, onComboChange }: ComboSelectionProps) {
                     <Button 
                         size="icon" 
                         variant="outline"
-                        className="w-8 h-8 bg-gray-700 border-gray-600 hover:bg-gray-600"
+                        className="w-8 h-8"
                         onClick={() => handleQuantityChange(combo.id, 1)}
                     >
                         <Plus size={16} />

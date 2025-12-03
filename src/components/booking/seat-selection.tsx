@@ -52,16 +52,16 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
 
 
   return (
-    <div className="w-full flex flex-col items-center gap-8 p-4 bg-gray-900/50 rounded-lg">
-        <div className="w-full max-w-2xl h-8 bg-white/80 rounded-t-full shadow-[0_0_30px_10px_rgba(255,255,255,0.2)]">
-            <div className="w-full text-center py-1 text-sm font-bold text-gray-800 tracking-widest">
+    <div className="w-full flex flex-col items-center gap-8 p-4 bg-muted/30 rounded-lg">
+        <div className="w-full max-w-2xl h-8 bg-foreground/80 rounded-t-full shadow-[0_0_30px_10px_rgba(0,0,0,0.1)]">
+            <div className="w-full text-center py-1 text-sm font-bold text-background tracking-widest">
             SCREEN
             </div>
         </div>
         <div className="flex flex-col gap-3">
           {rows.map((row) => (
             <div key={row} className="flex gap-2 justify-center items-center">
-               <div className="w-6 text-center font-bold text-gray-400 text-sm">{row}</div>
+               <div className="w-6 text-center font-bold text-muted-foreground text-sm">{row}</div>
               {cols.map((col) => {
                 const seatId = `${row}${col}`;
                 const status = getSeatStatus(seatId);
@@ -82,10 +82,10 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
                         <Armchair
                         className={cn(
                             "w-6 h-6 md:w-7 md:h-7",
-                            status === 'available' && "text-gray-500 hover:text-gray-400",
+                            status === 'available' && "text-muted-foreground/50 hover:text-muted-foreground/80",
                             status === 'vip' && "text-yellow-500 hover:text-yellow-400",
                             status === 'selected' && "text-primary",
-                            status === 'booked' && "text-gray-700 cursor-not-allowed",
+                            status === 'booked' && "text-muted-foreground/30 cursor-not-allowed",
                         )}
                         />
                          {status === 'booked' && (
@@ -96,16 +96,16 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
                   </div>
                 );
               })}
-              <div className="w-6 text-center font-bold text-gray-400 text-sm">{row}</div>
+              <div className="w-6 text-center font-bold text-muted-foreground text-sm">{row}</div>
             </div>
           ))}
         </div>
-        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-gray-300">
-            <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-gray-500"/> Standard</div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-muted-foreground/50"/> Standard</div>
             <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-yellow-500"/> VIP</div>
             <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-primary"/> Selected</div>
             <div className="flex items-center gap-2 relative">
-                <Armchair className="w-4 h-4 text-gray-700"/>
+                <Armchair className="w-4 h-4 text-muted-foreground/30"/>
                 <X className="w-3 h-3 absolute inset-0 m-auto text-destructive/80"/> 
                 Booked
             </div>
