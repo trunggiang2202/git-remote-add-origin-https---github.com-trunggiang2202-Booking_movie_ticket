@@ -5,12 +5,13 @@ export type Movie = {
   title: string;
   description: string;
   genre: string[];
-  duration: number; // in minutes
-  rating: number; // out of 10
+  duration: number;
+  rating: number;
   posterUrl: string;
   backdropUrl: string;
   trailerUrl: string;
   status: 'now-playing' | 'coming-soon';
+  ageRating: string;
 };
 
 export type Cinema = {
@@ -49,80 +50,118 @@ export type Booking = {
 
 const getImageUrl = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || '';
 
-export const movies: Movie[] = [
+export const GENRES = ["Action", "Adventure", "Animation", "Comedy", "Drama", "Fantasy", "Horror", "Romance", "Sci-Fi", "Thriller"];
+
+export const MOVIES: Movie[] = [
   {
     id: '1',
-    title: 'Galaxy Runners',
-    description: 'In a galaxy torn by war, a group of rogue pilots band together to deliver a package that could end the conflict. But the empire will stop at nothing to get it first.',
-    genre: ['Sci-Fi', 'Action'],
-    duration: 148,
-    rating: 8.5,
-    posterUrl: getImageUrl('movie-poster-2'),
-    backdropUrl: getImageUrl('movie-backdrop-2'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'now-playing',
+    title: "Avengers: Endgame",
+    posterUrl: getImageUrl("avengers"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Action", "Sci-Fi", "Adventure"],
+    duration: 181,
+    ageRating: "T13",
+    description: "Sau sự kiện tàn khốc, các Avengers tập hợp lần cuối để đảo ngược những gì Thanos đã làm.",
+    status: "now-playing",
+    rating: 8.4,
+    backdropUrl: getImageUrl("avengers-backdrop"),
   },
   {
     id: '2',
-    title: 'The Last Stand-Up',
-    description: 'A down-on-his-luck comedian discovers his jokes can alter reality. He must decide between fame and fixing the world, one punchline at a time.',
-    genre: ['Comedy', 'Fantasy'],
-    duration: 110,
-    rating: 7.9,
-    posterUrl: getImageUrl('movie-poster-3'),
-    backdropUrl: getImageUrl('movie-backdrop-3'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'now-playing',
+    title: "The Dark Knight",
+    posterUrl: getImageUrl("dark-knight"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Action", "Crime", "Drama"],
+    duration: 152,
+    ageRating: "T16",
+    description: "Batman phải đối mặt với kẻ thù nguy hiểm nhất - Joker, người muốn nhấn chìm Gotham.",
+    status: "now-playing",
+    rating: 9.0,
+    backdropUrl: getImageUrl("dark-knight-backdrop"),
   },
   {
     id: '3',
-    title: 'Echoes of the Past',
-    description: 'A historian uncovers a conspiracy that spans centuries, finding herself in a race against time to prevent a catastrophic event from repeating.',
-    genre: ['Drama', 'Thriller'],
-    duration: 132,
-    rating: 8.1,
-    posterUrl: getImageUrl('movie-poster-4'),
-    backdropUrl: getImageUrl('movie-backdrop-1'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'now-playing',
+    title: "Inception",
+    posterUrl: getImageUrl("inception"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Action", "Sci-Fi", "Thriller"],
+    duration: 148,
+    ageRating: "T13",
+    description: "Một tên trộm chuyên đánh cắp bí mật từ tiềm thức trong giấc mơ.",
+    status: "now-playing",
+    rating: 8.8,
+    backdropUrl: getImageUrl("inception-backdrop"),
   },
   {
     id: '4',
-    title: 'Cybernetic Heist',
-    description: 'A team of elite hackers attempts the impossible: to steal a digital consciousness from the world\'s most secure server.',
-    genre: ['Action', 'Thriller'],
-    duration: 125,
-    rating: 7.5,
-    posterUrl: getImageUrl('movie-poster-1'),
-    backdropUrl: getImageUrl('movie-backdrop-1'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'coming-soon',
+    title: "Interstellar",
+    posterUrl: getImageUrl("interstellar"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Sci-Fi", "Drama", "Adventure"],
+    duration: 169,
+    ageRating: "T13",
+    description: "Một nhóm thám hiểm du hành qua lỗ sâu để tìm kiếm hành tinh mới.",
+    status: "coming-soon",
+    rating: 8.6,
+    backdropUrl: getImageUrl("interstellar-backdrop"),
   },
   {
     id: '5',
-    title: 'The Whispering Woods',
-    description: 'A group of friends on a camping trip ignore local legends and find themselves hunted by an ancient entity that lives in the trees.',
-    genre: ['Horror'],
-    duration: 95,
-    rating: 6.8,
-    posterUrl: getImageUrl('movie-poster-5'),
-    backdropUrl: getImageUrl('movie-backdrop-1'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'coming-soon',
+    title: "Parasite",
+    posterUrl: getImageUrl("parasite"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Drama", "Thriller"],
+    duration: 132,
+    ageRating: "T16",
+    description: "Câu chuyện về gia đình nghèo khó xâm nhập vào cuộc sống của một gia đình giàu có.",
+    status: "now-playing",
+    rating: 8.5,
+    backdropUrl: getImageUrl("parasite-backdrop"),
   },
   {
     id: '6',
-    title: 'Squeaky\'s Great Adventure',
-    description: 'A small mouse with big dreams leaves his quiet home to explore the bustling city, making unlikely friends along the way.',
-    genre: ['Animation', 'Family'],
-    duration: 89,
-    rating: 8.8,
-    posterUrl: getImageUrl('movie-poster-6'),
-    backdropUrl: getImageUrl('movie-backdrop-3'),
-    trailerUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    status: 'now-playing',
+    title: "Spirited Away",
+    posterUrl: getImageUrl("spirited-away"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Animation", "Fantasy", "Adventure"],
+    duration: 125,
+    ageRating: "P",
+    description: "Một cô gái nhỏ bước vào thế giới thần linh và phải tìm cách cứu cha mẹ.",
+    status: "coming-soon",
+    rating: 8.6,
+    backdropUrl: getImageUrl("spirited-away-backdrop"),
   },
+  {
+    id: '7',
+    title: "The Shawshank Redemption",
+    posterUrl: getImageUrl("shawshank"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Drama"],
+    duration: 142,
+    ageRating: "T16",
+    description: "Câu chuyện về tình bạn và hy vọng của hai tù nhân trong nhà tù Shawshank.",
+    status: "now-playing",
+    rating: 9.3,
+    backdropUrl: getImageUrl("shawshank-backdrop"),
+  },
+  {
+    id: '8',
+    title: "The Matrix",
+    posterUrl: getImageUrl("matrix"),
+    trailerUrl: "https://youtube.com",
+    genre: ["Action", "Sci-Fi"],
+    duration: 136,
+    ageRating: "T16",
+    description: "Một hacker khám phá ra sự thật đằng sau thực tại và tham gia cuộc chiến.",
+    status: "coming-soon",
+    rating: 8.7,
+    backdropUrl: getImageUrl("matrix-backdrop"),
+  }
 ];
+
+// Keep old data for compatibility with other pages
+export const movies: Movie[] = MOVIES;
+export const getGenres = () => GENRES;
 
 export const cities: string[] = ['Ho Chi Minh', 'Hanoi', 'Da Nang'];
 
@@ -169,11 +208,7 @@ export let bookings: Booking[] = [
     }
 ];
 
-export const getGenres = () => {
-  const allGenres = movies.flatMap(movie => movie.genre);
-  return [...new Set(allGenres)];
-};
 
-export const getMovieById = (id: string) => movies.find(movie => movie.id === id);
+export const getMovieById = (id: string) => MOVIES.find(movie => movie.id === id);
 export const getCinemaById = (id: string) => cinemas.find(cinema => cinema.id === id);
 export const getBookingById = (id: string) => bookings.find(booking => booking.id === id);
