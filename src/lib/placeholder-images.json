@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "movie-poster-1",
+      "description": "Movie poster for a generic action movie",
+      "imageUrl": "https://images.unsplash.com/photo-1534188278934-76700c2da08b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhY3Rpb24lMjBtb3ZpZXxlbnwwfHx8fDE3NjQ2OTkzNjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "action movie"
+    },
+    {
+      "id": "movie-poster-2",
+      "description": "Movie poster for a generic sci-fi movie",
+      "imageUrl": "https://images.unsplash.com/photo-1655006852875-7912caa28e8e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzY2ktZmklMjBtb3ZpZXxlbnwwfHx8fDE3NjQ2OTkzNjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sci-fi movie"
+    },
+    {
+      "id": "movie-poster-3",
+      "description": "Movie poster for a generic comedy movie",
+      "imageUrl": "https://images.unsplash.com/photo-1760007416920-7074ed2da3d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb21lZHklMjBtb3ZpZXxlbnwwfHx8fDE3NjQ2NzM2OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "comedy movie"
+    },
+    {
+      "id": "movie-poster-4",
+      "description": "Movie poster for a generic drama movie",
+      "imageUrl": "https://images.unsplash.com/photo-1707061803305-58383ee49415?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkcmFtYSUyMG1vdmllfGVufDB8fHx8MTc2NDczNDI3MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "drama movie"
+    },
+    {
+      "id": "movie-poster-5",
+      "description": "Movie poster for a generic horror movie",
+      "imageUrl": "https://images.unsplash.com/photo-1602737337930-b4f775f99f77?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxob3Jyb3IlMjBtb3ZpZXxlbnwwfHx8fDE3NjQ3NjEwNDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "horror movie"
+    },
+    {
+      "id": "movie-poster-6",
+      "description": "Movie poster for a generic animated movie",
+      "imageUrl": "https://images.unsplash.com/photo-1758432320311-4fbe227550f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbmltYXRlZCUyMG1vdmllfGVufDB8fHx8MTc2NDY4NjMzOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "animated movie"
+    },
+    {
+      "id": "movie-backdrop-1",
+      "description": "Movie backdrop for a generic action movie",
+      "imageUrl": "https://images.unsplash.com/photo-1575378895732-f18ee0186457?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhY3Rpb24lMjBzY2VuZXxlbnwwfHx8fDE3NjQ3MzIyODF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "action scene"
+    },
+    {
+      "id": "movie-backdrop-2",
+      "description": "Movie backdrop for a generic sci-fi movie",
+      "imageUrl": "https://images.unsplash.com/photo-1577594948710-b232c7d9c456?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzcGFjZSUyMGJhdHRsZXxlbnwwfHx8fDE3NjQ2NjA1NzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "space battle"
+    },
+    {
+      "id": "movie-backdrop-3",
+      "description": "Movie backdrop for a generic comedy movie",
+      "imageUrl": "https://images.unsplash.com/photo-1507617470622-e254a32975d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmdW5ueSUyMHNjZW5lfGVufDB8fHx8MTc2NDY0ODM4Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "funny scene"
+    },
+    {
+      "id": "combo-popcorn",
+      "description": "Image of popcorn and soda combo",
+      "imageUrl": "https://images.unsplash.com/photo-1576520429405-1bc0e9aa046c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwb3Bjb3JuJTIwc29kYXxlbnwwfHx8fDE3NjQ3NDYxMDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "popcorn soda"
+    },
+    {
+      "id": "combo-nachos",
+      "description": "Image of nachos combo",
+      "imageUrl": "https://images.unsplash.com/photo-1612773843298-44dcdd45d865?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxuYWNob3N8ZW58MHx8fHwxNzY0NzYxMDQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nachos"
+    }
+  ]
 }
