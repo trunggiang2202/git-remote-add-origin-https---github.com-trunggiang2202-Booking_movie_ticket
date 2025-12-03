@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { Armchair } from 'lucide-react';
+import { Armchair, X } from 'lucide-react';
 
 const SEAT_PRICE = 120000;
 
@@ -86,5 +86,3 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
     </div>
   );
 }
-
-    
