@@ -86,6 +86,10 @@ export default {
           500: '#22c55e',
           '600/20': 'rgba(22, 163, 74, 0.2)',
         },
+        orange: {
+          400: '#fb923c',
+          500: '#f97316',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',

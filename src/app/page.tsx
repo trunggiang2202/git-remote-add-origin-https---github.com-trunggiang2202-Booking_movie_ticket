@@ -1,10 +1,13 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Play, Ticket, X, ChevronDown, Film } from 'lucide-react';
+import { Search, Play, Ticket, X, ChevronDown, Film, Calendar, Clock, Building } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import { MOVIES, GENRES, Movie } from '@/lib/data';
+import { MOVIES, GENRES, Movie, cinemas, showtimes as allShowtimes } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 const MovieCard = ({ movie }: { movie: Movie }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -88,11 +91,84 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
   );
 };
 
+const QuickBook = () => {
+    const router = useRouter();
+    const [selectedMovie, setSelectedMovie] = useState<string | undefined>();
+    const [selectedCinema, setSelectedCinema] = useState<string | undefined>();
+    const [selectedDate, setSelectedDate] = useState<string | undefined>();
+    const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
+
+    const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
+    const uniqueDates = Array.from(new Set(availableShowtimes.map(s => new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }))));
+    
+    const handleBuyTicket = () => {
+        if (selectedMovie) {
+            router.push(`/book/${selectedMovie}`);
+        }
+    };
+
+    const QuickSelectItem = ({ number, children, ...props }: { number: number, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
+        <div className="flex items-center gap-2 text-gray-800 flex-1 min-w-[150px]">
+            <div className="flex-shrink-0 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center text-white text-sm font-bold">{number}</div>
+            <Select {...props}>
+                {children}
+            </Select>
+        </div>
+    );
+
+    return (
+        <div className="bg-white shadow-lg rounded-lg p-4 my-8 max-w-6xl mx-auto">
+            <div className="flex flex-wrap items-center gap-4">
+                <QuickSelectItem number={1} value={selectedMovie} onValueChange={setSelectedMovie}>
+                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
+                    <SelectContent>
+                        {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
+                            <SelectItem key={movie.id} value={movie.id}>{movie.title}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </QuickSelectItem>
+
+                <QuickSelectItem number={2} value={selectedCinema} onValueChange={setSelectedCinema}>
+                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn rạp" /></SelectTrigger>
+                    <SelectContent>
+                        {cinemas.map(cinema => (
+                            <SelectItem key={cinema.id} value={cinema.id}>{cinema.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </QuickSelectItem>
+
+                <QuickSelectItem number={3} value={selectedDate} onValueChange={setSelectedDate}>
+                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn ngày" /></SelectTrigger>
+                    <SelectContent>
+                       {uniqueDates.map(date => (
+                           <SelectItem key={date} value={date}>{date}</SelectItem>
+                       ))}
+                    </SelectContent>
+                </QuickSelectItem>
+
+                <QuickSelectItem number={4} value={selectedShowtime} onValueChange={setSelectedShowtime}>
+                    <SelectTrigger className="w-full border-0 shadow-none focus:ring-0 text-gray-900"><SelectValue placeholder="Chọn suất" /></SelectTrigger>
+                    <SelectContent>
+                        {availableShowtimes.map(st => (
+                            <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </QuickSelectItem>
+
+                <Button onClick={handleBuyTicket} className="bg-orange-400 hover:bg-orange-500 text-white font-bold w-full md:w-auto flex-grow" size="lg">
+                    Mua vé nhanh
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+
 const MovieBookingHome = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'now-playing' | 'coming-soon'>('now-playing');
-  const [selectedGenres, setSelectedGenres] = useState([]);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
   const [ticketLookupOpen, setTicketLookupOpen] = useState(false);
   const [lookupStep, setLookupStep] = useState('email');
@@ -100,11 +176,11 @@ const MovieBookingHome = () => {
   const [lookupDateFrom, setLookupDateFrom] = useState('');
   const [lookupDateTo, setLookupDateTo] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setGenreDropdownOpen(false);
       }
     };
@@ -118,7 +194,7 @@ const MovieBookingHome = () => {
     };
   }, [genreDropdownOpen]);
 
-  const toggleGenre = (genre) => {
+  const toggleGenre = (genre: string) => {
     if (selectedGenres.includes(genre)) {
       setSelectedGenres(selectedGenres.filter(g => g !== genre));
     } else {
@@ -315,6 +391,7 @@ const MovieBookingHome = () => {
               </div>
             )}
           </div>
+          <QuickBook />
         </div>
       </div>
 
