@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription } from '@/components/ui/alert-dialog';
 import { Progress } from '@/components/ui/progress';
 
 function CheckoutPage() {
@@ -33,26 +33,29 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('credit-card');
   const [countdown, setCountdown] = useState(5);
   const [isBookingSuccessful, setIsBookingSuccessful] = useState(false);
-  const [progress, setProgress] = useState(100);
-
+  
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
   const showtime = showtimeId ? getShowtimeById(showtimeId) : null;
   const seatPrice = price ? parseInt(price) : 0;
 
    useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isBookingSuccessful && countdown > 0) {
-      timer = setTimeout(() => {
-        const newCountdown = countdown - 1;
-        setCountdown(newCountdown);
-        setProgress((newCountdown / 5) * 100);
-      }, 1000);
-    } else if (countdown === 0) {
-      router.push('/');
+    let countdownTimer: NodeJS.Timeout;
+    if (isBookingSuccessful) {
+        // Redirect after 5 seconds
+        setTimeout(() => {
+            router.push('/');
+        }, 5000);
+
+        // Update countdown text every second
+        countdownTimer = setInterval(() => {
+            setCountdown(prev => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
     }
-    return () => clearTimeout(timer);
-  }, [isBookingSuccessful, countdown, router]);
+    return () => {
+        clearInterval(countdownTimer);
+    };
+  }, [isBookingSuccessful, router]);
 
   const handleComboChange = (comboId: string, quantity: number) => {
     setSelectedCombos(prev => {
@@ -259,7 +262,7 @@ function CheckoutPage() {
           </AlertDialogHeader>
           <div className="flex flex-col items-center justify-center space-y-4">
              <p className="text-sm text-gray-400">Tự động chuyển về trang chủ sau {countdown}s</p>
-             <Progress value={progress} className="w-[60%]" />
+             <Progress value={100} className="w-[60%] animate-progress-countdown" />
           </div>
         </AlertDialogContent>
       </AlertDialog>
