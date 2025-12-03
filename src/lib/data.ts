@@ -25,6 +25,7 @@ export type Showtime = {
   movieId: string;
   cinemaId: string;
   time: string; // e.g., "14:30"
+  dayOffset?: number;
 };
 
 export type Combo = {
@@ -174,23 +175,25 @@ export const cinemas: Cinema[] = [
 ];
 
 export const showtimes: Showtime[] = [
-  { id: 'st1', movieId: '1', cinemaId: '1', time: '10:00' },
-  { id: 'st2', movieId: '1', cinemaId: '1', time: '13:00' },
-  { id: 'st3', movieId: '1', cinemaId: '1', time: '16:00' },
-  { id: 'st4', movieId: '1', cinemaId: '1', time: '19:00' },
-  { id: 'st5', movieId: '1', cinemaId: '2', time: '11:30' },
-  { id: 'st6', movieId: '1', cinemaId: '2', time: '14:30' },
-  { id: 'st7', movieId: '2', cinemaId: '3', time: '14:00' },
-  { id: 'st8', movieId: '2', cinemaId: '3', time: '18:30' },
-  { id: 'st9', movieId: '3', cinemaId: '5', time: '20:00' },
-  { id: 'st10', movieId: '6', cinemaId: '1', time: '09:00' },
-  { id: 'st11', movieId: '6', cinemaId: '1', time: '11:00' },
-];
+    { id: 'st1', movieId: '1', cinemaId: '1', time: '10:00', dayOffset: 0 },
+    { id: 'st2', movieId: '1', cinemaId: '1', time: '13:00', dayOffset: 0 },
+    { id: 'st3', movieId: '1', cinemaId: '1', time: '16:00', dayOffset: 1 },
+    { id: 'st4', movieId: '1', cinemaId: '1', time: '19:00', dayOffset: 1 },
+    { id: 'st5', movieId: '1', cinemaId: '2', time: '11:30', dayOffset: 0 },
+    { id: 'st6', movieId: '1', cinemaId: '2', time: '14:30', dayOffset: 0 },
+    { id: 'st7', movieId: '2', cinemaId: '3', time: '14:00', dayOffset: 0 },
+    { id: 'st8', movieId: '2', cinemaId: '3', time: '18:30', dayOffset: 1 },
+    { id: 'st9', movieId: '3', cinemaId: '5', time: '20:00', dayOffset: 0 },
+    { id: 'st10', movieId: '5', cinemaId: '1', time: '21:00', dayOffset: 0 },
+    { id: 'st11', movieId: '5', cinemaId: '2', time: '22:00', dayOffset: 1 },
+    { id: 'st12', movieId: '7', cinemaId: '3', time: '17:00', dayOffset: 0 },
+    { id: 'st13', movieId: '7', cinemaId: '4', time: '19:30', dayOffset: 0 },
+  ];
 
 export const combos: Combo[] = [
   { id: 'c1', name: 'Popcorn Combo', price: 150000, imageUrl: getImageUrl('combo-popcorn'), description: '1 Large Popcorn + 2 Sodas' },
   { id: 'c2', name: 'Nachos Combo', price: 180000, imageUrl: getImageUrl('combo-nachos'), description: '1 Nachos with Cheese + 2 Sodas' },
-  { id: 'c3', name: 'Solo Popcorn', price: 80000, imageUrl: getImageUrl('combo-popcorn'), description: '1 Medium Popcorn' },
+  { id: 'c3', name: 'Solo Popcorn', price: 80000, imageUrl: getImageUrl('combo-popcorn-solo'), description: '1 Medium Popcorn' },
 ];
 
 export let bookings: Booking[] = [
@@ -211,4 +214,5 @@ export let bookings: Booking[] = [
 
 export const getMovieById = (id: string) => MOVIES.find(movie => movie.id === id);
 export const getCinemaById = (id: string) => cinemas.find(cinema => cinema.id === id);
+export const getShowtimeById = (id: string) => showtimes.find(st => st.id === id);
 export const getBookingById = (id: string) => bookings.find(booking => booking.id === id);

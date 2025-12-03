@@ -103,21 +103,24 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
     const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
     const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
     const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
-    
+    const [totalPrice, setTotalPrice] = useState(0);
+
     const availableShowtimes = allShowtimes.filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema);
     const availableCinemas = cinemas.filter(c => c.city === selectedCity);
     
     const uniqueDates = Array.from(
-        new Set(
-          availableShowtimes.map(s => {
+      new Set(
+        allShowtimes
+          .filter(s => s.movieId === selectedMovie && s.cinemaId === selectedCinema)
+          .map(s => {
             const date = new Date();
             if (s.dayOffset) {
               date.setDate(date.getDate() + s.dayOffset);
             }
             return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
           })
-        )
-      );
+      )
+    );
 
     useEffect(() => {
         setSelectedCity(undefined);
@@ -148,22 +151,25 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
         setIsSeatModalOpen(true);
     };
 
-    const handleProceedToBooking = () => {
-        if (selectedSeats.length === 0) {
-            toast({
-                variant: 'destructive',
-                title: 'Vui lòng chọn ít nhất một ghế',
-            });
-            return;
-        }
-        setIsSeatModalOpen(false);
-        // Here you would typically proceed to the next step, e.g. combos or payment.
-        // Since we removed other pages, we can just show a confirmation for now.
-        toast({
-            title: 'Ghế đã được chọn!',
-            description: `Bạn đã chọn các ghế: ${selectedSeats.join(', ')}`,
-        });
-    };
+     const handleProceedToBooking = () => {
+      if (selectedSeats.length === 0) {
+          toast({
+              variant: 'destructive',
+              title: 'Vui lòng chọn ít nhất một ghế',
+          });
+          return;
+      }
+      setIsSeatModalOpen(false);
+  
+      const params = new URLSearchParams();
+      params.set('movieId', selectedMovie || '');
+      params.set('cinemaId', selectedCinema || '');
+      params.set('showtimeId', selectedShowtime || '');
+      params.set('seats', selectedSeats.join(','));
+      params.set('price', totalPrice.toString());
+  
+      router.push(`/checkout?${params.toString()}`);
+  };
 
     const QuickSelectItem = ({ icon: Icon, children, ...props }: { icon: React.ElementType, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
         <div className="flex items-center gap-3 text-white flex-1 min-w-[150px] relative">
@@ -219,9 +225,17 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                     <QuickSelectItem icon={Clock} value={selectedShowtime} onValueChange={handleShowtimeSelect}>
                         <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10" disabled={!selectedDate}><SelectValue placeholder="Chọn suất" /></SelectTrigger>
                         <SelectContent>
-                            {availableShowtimes.length > 0 ? availableShowtimes.map(st => (
+                            {availableShowtimes
+                                .filter(st => {
+                                    const date = new Date();
+                                    if (st.dayOffset) {
+                                        date.setDate(date.getDate() + st.dayOffset);
+                                    }
+                                    return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) === selectedDate;
+                                })
+                                .map(st => (
                                 <SelectItem key={st.id} value={st.id}>{st.time}</SelectItem>
-                            )) : <SelectItem value="no-showtimes" disabled>Không có suất chiếu</SelectItem>}
+                            ))}
                         </SelectContent>
                     </QuickSelectItem>
                 </div>
@@ -235,12 +249,16 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
                         </DialogTitle>
                     </DialogHeader>
                     <div className="my-4">
-                        <SeatSelection onSeatsChange={(seats) => setSelectedSeats(seats)} />
+                        <SeatSelection onSeatsChange={(seats, price) => {
+                            setSelectedSeats(seats);
+                            setTotalPrice(price || 0);
+                        }} />
                     </div>
                     <div className="flex justify-between items-center bg-gray-800 p-4 rounded-b-lg -m-6 mt-6">
                         <div className="flex items-center gap-2">
                             <Armchair className="text-primary"/>
                             <span className="font-bold text-lg">{selectedSeats.length} ghế đã chọn</span>
+                            <span className="text-sm text-gray-400">({totalPrice.toLocaleString('vi-VN')}đ)</span>
                         </div>
                         <Button onClick={handleProceedToBooking} disabled={selectedSeats.length === 0}>
                             Tiếp tục <Ticket className="ml-2"/>

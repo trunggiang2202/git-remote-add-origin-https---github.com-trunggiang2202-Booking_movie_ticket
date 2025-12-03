@@ -1,0 +1,187 @@
+'use client';
+
+import React, { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { getMovieById, getCinemaById, getShowtimeById, combos as allCombos } from '@/lib/data';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone } from 'lucide-react';
+import { ComboSelection } from '@/components/booking/combo-selection';
+import OrderSummary from '@/components/booking/order-summary';
+import { useToast } from '@/hooks/use-toast';
+
+function CheckoutPage() {
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+
+  const movieId = searchParams.get('movieId');
+  const cinemaId = searchParams.get('cinemaId');
+  const showtimeId = searchParams.get('showtimeId');
+  const seats = searchParams.get('seats')?.split(',') || [];
+  const price = searchParams.get('price');
+
+  const [selectedCombos, setSelectedCombos] = React.useState<{ [key: string]: number }>({});
+  const [customerInfo, setCustomerInfo] = React.useState({ name: '', email: '', phone: '' });
+
+  const movie = movieId ? getMovieById(movieId) : null;
+  const cinema = cinemaId ? getCinemaById(cinemaId) : null;
+  const showtime = showtimeId ? getShowtimeById(showtimeId) : null;
+  const seatPrice = price ? parseInt(price) : 0;
+
+  const handleComboChange = (comboId: string, quantity: number) => {
+    setSelectedCombos(prev => {
+      const newCombos = { ...prev };
+      if (quantity === 0) {
+        delete newCombos[comboId];
+      } else {
+        newCombos[comboId] = quantity;
+      }
+      return newCombos;
+    });
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCustomerInfo(prev => ({ ...prev, [name]: value }));
+  };
+
+  const comboPrice = Object.entries(selectedCombos).reduce((total, [comboId, quantity]) => {
+    const combo = allCombos.find(c => c.id === comboId);
+    return total + (combo ? combo.price * quantity : 0);
+  }, 0);
+
+  const totalPrice = seatPrice + comboPrice;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customerInfo.name || !customerInfo.email || !customerInfo.phone) {
+        toast({
+            variant: 'destructive',
+            title: 'Thông tin chưa đầy đủ',
+            description: 'Vui lòng điền tất cả thông tin khách hàng.',
+        });
+        return;
+    }
+    // Here you would typically handle payment and booking confirmation
+    toast({
+        title: 'Đặt vé thành công!',
+        description: 'Thông tin vé đã được gửi đến email của bạn.',
+    });
+    // Potentially redirect to a confirmation page
+  };
+
+  if (!movie || !cinema || !showtime) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-black text-white">
+        <div className="text-center">
+            <h1 className="text-2xl font-bold text-red-500">Lỗi Tải Thông Tin</h1>
+            <p className="text-gray-400 mt-2">Không thể tải thông tin vé. Vui lòng thử lại.</p>
+            <Button onClick={() => window.history.back()} className="mt-4">Quay Lại</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white font-body">
+      <div className="container mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold text-center mb-8 text-white flex items-center justify-center gap-3">
+          <Ticket className="text-primary" /> Thanh Toán
+        </h1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Side: Form and Combos */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Customer Info */}
+            <div className="bg-card p-6 rounded-lg border border-gray-800">
+                <h2 className="text-xl font-semibold mb-4 flex items-center"><User className="mr-3 text-primary"/>Thông Tin Khách Hàng</h2>
+                <form className="space-y-4">
+                    <div>
+                        <Label htmlFor="name" className="text-gray-400">Họ và tên</Label>
+                        <div className="relative mt-1">
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <Input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Nguyễn Văn A"
+                                value={customerInfo.name}
+                                onChange={handleInputChange}
+                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <Label htmlFor="email" className="text-gray-400">Email</Label>
+                         <div className="relative mt-1">
+                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <Input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="example@email.com"
+                                value={customerInfo.email}
+                                onChange={handleInputChange}
+                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <Label htmlFor="phone" className="text-gray-400">Số điện thoại</Label>
+                        <div className="relative mt-1">
+                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18}/>
+                            <Input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="09xxxxxxxx"
+                                value={customerInfo.phone}
+                                onChange={handleInputChange}
+                                className="pl-10 bg-gray-800 border-gray-700 focus:ring-primary"
+                            />
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {/* Combo Selection */}
+            <div className="bg-card p-6 rounded-lg border border-gray-800">
+              <h2 className="text-xl font-semibold mb-4">Chọn Combo</h2>
+              <ComboSelection combos={allCombos} onComboChange={handleComboChange} />
+            </div>
+          </div>
+
+          {/* Right Side: Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-8">
+              <OrderSummary
+                movie={movie}
+                cinema={cinema}
+                showtime={showtime}
+                seats={seats}
+                seatPrice={seatPrice}
+                selectedCombos={selectedCombos}
+                comboPrice={comboPrice}
+                totalPrice={totalPrice}
+              />
+               <Button onClick={handleSubmit} className="w-full mt-6 text-lg py-6" size="lg">
+                    Thanh Toán
+                    <Ticket className="ml-2"/>
+                </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CheckoutPageWrapper() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-black text-white">Đang tải...</div>}>
+      <CheckoutPage />
+    </Suspense>
+  );
+}
