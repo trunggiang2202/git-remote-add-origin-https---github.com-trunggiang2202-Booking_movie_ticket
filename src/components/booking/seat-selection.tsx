@@ -1,11 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Armchair, X } from 'lucide-react';
 
-const SEAT_PRICE = 120000;
+const SEAT_PRICE = 75000;
+const VIP_SEAT_PRICE = 110000;
 
 interface SeatSelectionProps {
   onSeatsChange: (seats: string[], totalPrice?: number) => void;
@@ -13,13 +12,15 @@ interface SeatSelectionProps {
 
 // Generating a mock layout
 const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-const cols = Array.from({ length: 12 }, (_, i) => i + 1);
+const cols = Array.from({ length: 14 }, (_, i) => i + 1);
 
 // Mocking some already booked seats
-const bookedSeats = new Set(['C5', 'C6', 'F1', 'F2', 'F3']);
+const bookedSeats = new Set(['C5', 'C6', 'F1', 'F2', 'F3', 'D8', 'D9']);
 
 export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
   const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
+
+  const isVipRow = (row: string) => row >= 'D' && row <= 'F';
 
   const handleSeatClick = (seatId: string) => {
     if (bookedSeats.has(seatId)) return;
@@ -31,57 +32,83 @@ export function SeatSelection({ onSeatsChange }: SeatSelectionProps) {
       newSelectedSeats.add(seatId);
     }
     setSelectedSeats(newSelectedSeats);
-    onSeatsChange(Array.from(newSelectedSeats).sort(), newSelectedSeats.size * SEAT_PRICE);
+
+    const total = Array.from(newSelectedSeats).reduce((acc, seat) => {
+        const row = seat.charAt(0);
+        return acc + (isVipRow(row) ? VIP_SEAT_PRICE : SEAT_PRICE);
+    }, 0);
+
+    onSeatsChange(Array.from(newSelectedSeats).sort(), total);
   };
 
-  const isSeatInPair = (col: number) => col >= 5 && col <= 8;
-  const isVipRow = (row: string) => row >= 'D' && row <= 'F';
+  const getSeatStatus = (seatId: string) => {
+      if (bookedSeats.has(seatId)) return 'booked';
+      if (selectedSeats.has(seatId)) return 'selected';
+      if (isVipRow(seatId.charAt(0))) return 'vip';
+      return 'available';
+  }
+
+  const isAisle = (col: number) => col === 3 || col === 11;
 
 
   return (
-    <div className="w-full">
-        <div className="w-full bg-muted-foreground/20 text-center py-2 mb-8 rounded">
-          SCREEN
+    <div className="w-full flex flex-col items-center gap-8 p-4 bg-gray-900/50 rounded-lg">
+        <div className="w-full max-w-2xl h-8 bg-white/80 rounded-t-full shadow-[0_0_30px_10px_rgba(255,255,255,0.2)]">
+            <div className="w-full text-center py-1 text-sm font-bold text-gray-800 tracking-widest">
+            SCREEN
+            </div>
         </div>
-        <div className="flex flex-col gap-2.5 items-center">
+        <div className="flex flex-col gap-3">
           {rows.map((row) => (
-            <div key={row} className="flex gap-1.5 md:gap-2.5 justify-center items-center">
-               <div className="w-6 text-center font-bold text-gray-400">{row}</div>
+            <div key={row} className="flex gap-2 justify-center items-center">
+               <div className="w-6 text-center font-bold text-gray-400 text-sm">{row}</div>
               {cols.map((col) => {
                 const seatId = `${row}${col}`;
-                const isBooked = bookedSeats.has(seatId);
-                const isSelected = selectedSeats.has(seatId);
-                const isVip = isVipRow(row);
+                const status = getSeatStatus(seatId);
                 
                 return (
-                  <button
+                  <div
                     key={seatId}
-                    aria-label={`Seat ${seatId}`}
-                    onClick={() => handleSeatClick(seatId)}
-                    disabled={isBooked}
                     className={cn(
-                      "w-7 h-7 md:w-8 md:h-8 rounded-md transition-colors flex-shrink-0",
-                      "border-2",
-                      isBooked
-                        ? "bg-destructive text-destructive-foreground cursor-not-allowed"
-                        : isSelected
-                        ? "bg-primary border-primary-foreground"
-                        : isVip ? "border-yellow-500 hover:bg-yellow-500/20" : "border-gray-600 hover:bg-gray-700/50",
-                      isSeatInPair(col) && "mr-3"
-                    )}
-                  >
-                  </button>
+                        "relative",
+                        isAisle(col) && "mr-4"
+                    )}>
+                     <button
+                        aria-label={`Seat ${seatId}`}
+                        onClick={() => handleSeatClick(seatId)}
+                        disabled={status === 'booked'}
+                        className="transition-transform duration-200 hover:scale-110 disabled:hover:scale-100"
+                    >
+                        <Armchair
+                        className={cn(
+                            "w-6 h-6 md:w-7 md:h-7",
+                            status === 'available' && "text-gray-500 hover:text-gray-400",
+                            status === 'vip' && "text-yellow-500 hover:text-yellow-400",
+                            status === 'selected' && "text-primary",
+                            status === 'booked' && "text-gray-700 cursor-not-allowed",
+                        )}
+                        />
+                         {status === 'booked' && (
+                            <X className="w-4 h-4 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-destructive/80" />
+                        )}
+                    </button>
+                   
+                  </div>
                 );
               })}
-              <div className="w-6 text-center font-bold text-gray-400">{row}</div>
+              <div className="w-6 text-center font-bold text-gray-400 text-sm">{row}</div>
             </div>
           ))}
         </div>
-        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-8 text-sm">
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded border-2 border-gray-600"></div>Standard</div>
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded border-2 border-yellow-500"></div>VIP</div>
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded bg-primary"></div>Selected</div>
-            <div className="flex items-center gap-2"><div className="w-4 h-4 rounded bg-destructive relative"><X className="w-3 h-3 absolute inset-0 m-auto"/></div>Booked</div>
+        <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-gray-300">
+            <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-gray-500"/> Standard</div>
+            <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-yellow-500"/> VIP</div>
+            <div className="flex items-center gap-2"><Armchair className="w-4 h-4 text-primary"/> Selected</div>
+            <div className="flex items-center gap-2 relative">
+                <Armchair className="w-4 h-4 text-gray-700"/>
+                <X className="w-3 h-3 absolute inset-0 m-auto text-destructive/80"/> 
+                Booked
+            </div>
         </div>
     </div>
   );
