@@ -35,7 +35,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   };
 
   return (
-    <div className="bg-card p-6 rounded-lg border border-gray-800 shadow-2xl">
+    <div className="bg-card p-6 rounded-lg border border-gray-800">
       <div className="flex gap-4 mb-4">
         <Image src={movie.posterUrl} alt={movie.title} width={100} height={150} className="rounded-md" />
         <div>
@@ -106,3 +106,5 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
 };
 
 export default OrderSummary;
+
+    

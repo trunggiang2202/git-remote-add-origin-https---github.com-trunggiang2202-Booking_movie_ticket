@@ -67,11 +67,11 @@ const Header = () => {
 
     return (
         <>
-            <header className="bg-gradient-to-b from-red-950/30 to-black backdrop-blur-sm shadow-2xl sticky top-0 z-20 border-b border-red-900/20">
+            <header className="bg-gradient-to-b from-red-950/30 to-black backdrop-blur-sm sticky top-0 z-20 border-b border-red-900/20">
                 <div className="container mx-auto px-4 py-4">
                 <div className="flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-3">
-                    <div className="bg-red-600 p-2 rounded-lg shadow-lg shadow-red-600/50">
+                    <div className="bg-red-600 p-2 rounded-lg">
                         <Film className="text-white" size={24} />
                     </div>
                     <h1 className="text-2xl font-bold text-white">
@@ -111,7 +111,7 @@ const Header = () => {
 
                     <button
                         onClick={() => setTicketLookupOpen(true)}
-                        className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition font-medium text-sm shadow-lg shadow-red-600/30"
+                        className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition font-medium text-sm"
                     >
                         Tra cứu vé
                     </button>
@@ -122,7 +122,7 @@ const Header = () => {
 
             {ticketLookupOpen && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                <div className="bg-gray-900 rounded-2xl shadow-2xl border border-gray-800 w-full max-w-md overflow-hidden">
+                <div className="bg-gray-900 rounded-2xl border border-gray-800 w-full max-w-md overflow-hidden">
                     <div className="bg-gradient-to-r from-red-600 to-red-700 px-6 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Ticket size={24} className="text-white" />
@@ -179,7 +179,7 @@ const Header = () => {
 
                         <button
                             onClick={handleSendOTP}
-                            className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white shadow-lg shadow-red-600/30 mt-2"
+                            className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white mt-2"
                         >
                             Gửi mã OTP
                         </button>
@@ -224,7 +224,7 @@ const Header = () => {
                             </button>
                             <button
                             onClick={handleVerifyOTP}
-                            className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white shadow-lg shadow-red-600/30"
+                            className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white"
                             >
                             Xác nhận
                             </button>
@@ -262,7 +262,7 @@ const Header = () => {
 
                         <button
                             onClick={closeLookupModal}
-                            className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white shadow-lg shadow-red-600/30 mt-4"
+                            className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold text-white mt-4"
                         >
                             Đóng
                         </button>
@@ -277,3 +277,5 @@ const Header = () => {
 }
 
 export default Header;
+
+    

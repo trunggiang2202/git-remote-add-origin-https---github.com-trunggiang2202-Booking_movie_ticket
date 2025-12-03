@@ -25,7 +25,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         zIndex: isHovered ? 10 : 1
       }}
     >
-      <div className="relative overflow-hidden rounded-xl shadow-2xl border border-gray-800">
+      <div className="relative overflow-hidden rounded-xl border border-gray-800">
         <Image
           src={movie.posterUrl}
           alt={movie.title}
@@ -72,7 +72,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
                 <Play size={14} />
                 Trailer
               </a>
-              <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg text-xs font-semibold transition shadow-lg shadow-red-600/50">
+              <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg text-xs font-semibold transition">
                 <Ticket size={14} />
                 Đặt vé
               </button>
@@ -81,7 +81,7 @@ const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId
         </div>
 
         {movie.status === "coming-soon" && (
-          <div className="absolute top-3 right-3 bg-red-600 text-white px-2.5 py-1 rounded-full text-xs font-bold shadow-lg">
+          <div className="absolute top-3 right-3 bg-red-600 text-white px-2.5 py-1 rounded-full text-xs font-bold">
             Sắp chiếu
           </div>
         )}
@@ -345,7 +345,7 @@ const MovieBookingHome = () => {
                     onClick={() => setSelectedTab('now-playing')}
                     className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
                     selectedTab === 'now-playing'
-                        ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
+                        ? 'bg-red-600 text-white'
                         : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
                     }`}
                 >
@@ -355,7 +355,7 @@ const MovieBookingHome = () => {
                     onClick={() => setSelectedTab('coming-soon')}
                     className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
                     selectedTab === 'coming-soon'
-                        ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
+                        ? 'bg-red-600 text-white'
                         : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
                     }`}
                 >
@@ -371,7 +371,7 @@ const MovieBookingHome = () => {
                     <span className="text-gray-300">
                     Thể loại
                     {selectedGenres.length > 0 && (
-                        <span className="ml-2 px-2 py-0.5 bg-red-600 rounded-full text-xs text-white shadow-lg">
+                        <span className="ml-2 px-2 py-0.5 bg-red-600 rounded-full text-xs text-white">
                         {selectedGenres.length}
                         </span>
                     )}
@@ -416,7 +416,7 @@ const MovieBookingHome = () => {
                     {selectedGenres.map(genre => (
                     <span
                         key={genre}
-                        className="flex items-center gap-1.5 px-3 py-1 bg-red-600 rounded-full text-sm font-medium shadow-lg"
+                        className="flex items-center gap-1.5 px-3 py-1 bg-red-600 rounded-full text-sm font-medium"
                     >
                         {genre}
                         <button
@@ -446,7 +446,7 @@ const MovieBookingHome = () => {
             <p className="text-gray-400 text-lg">Không tìm thấy phim nào phù hợp</p>
             <button
               onClick={clearFilters}
-              className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition text-sm font-medium shadow-lg shadow-red-600/30"
+              className="mt-4 px-6 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition text-sm font-medium"
             >
               Xóa bộ lọc
             </button>
@@ -465,3 +465,5 @@ export default function MovieBookingPage() {
         </Suspense>
     )
 }
+
+    

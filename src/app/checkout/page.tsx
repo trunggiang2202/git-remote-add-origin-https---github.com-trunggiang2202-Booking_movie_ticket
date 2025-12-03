@@ -31,8 +31,8 @@ function CheckoutPage() {
   const [selectedCombos, setSelectedCombos] = useState<{ [key: string]: number }>({});
   const [customerInfo, setCustomerInfo] = useState({ name: '', email: '', phone: '' });
   const [paymentMethod, setPaymentMethod] = useState('credit-card');
-  const [countdown, setCountdown] = useState(5);
   const [isBookingSuccessful, setIsBookingSuccessful] = useState(false);
+  const [countdown, setCountdown] = useState(5);
   
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
@@ -277,3 +277,5 @@ export default function CheckoutPageWrapper() {
     </Suspense>
   );
 }
+
+    
