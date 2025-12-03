@@ -413,102 +413,105 @@ const MovieBookingHome = () => {
 
       <div className="bg-gradient-to-b from-black to-gray-950 border-b border-gray-900">
         <div className="container mx-auto px-4 py-5">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex gap-2">
-              <button
-                onClick={() => setSelectedTab('now-playing')}
-                className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
-                  selectedTab === 'now-playing'
-                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
-                    : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
-                }`}
-              >
-                Đang chiếu
-              </button>
-              <button
-                onClick={() => setSelectedTab('coming-soon')}
-                className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
-                  selectedTab === 'coming-soon'
-                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
-                    : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
-                }`}
-              >
-                Sắp chiếu
-              </button>
-            </div>
-
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setGenreDropdownOpen(!genreDropdownOpen)}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-800 rounded-lg font-medium transition text-sm border border-gray-800"
-              >
-                <span className="text-gray-300">
-                  Thể loại
-                  {selectedGenres.length > 0 && (
-                    <span className="ml-2 px-2 py-0.5 bg-red-600 rounded-full text-xs text-white shadow-lg">
-                      {selectedGenres.length}
-                    </span>
-                  )}
-                </span>
-                <ChevronDown size={16} className={`transition-transform text-gray-400 ${genreDropdownOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {genreDropdownOpen && (
-                <div className="absolute top-full mt-2 left-0 w-64 bg-gray-900 backdrop-blur-xl rounded-xl shadow-2xl border border-gray-800 max-h-80 overflow-y-auto z-30">
-                  <div className="p-2">
-                    {GENRES.map(genre => (
-                      <label
-                        key={genre}
-                        className="flex items-center gap-3 px-3 py-2.5 hover:bg-gray-800 rounded-lg cursor-pointer transition"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedGenres.includes(genre)}
-                          onChange={() => toggleGenre(genre)}
-                          className="w-4 h-4 rounded border-gray-700 text-red-600 focus:ring-red-600 focus:ring-offset-gray-900 bg-gray-800"
-                        />
-                        <span className="text-sm text-gray-300">{genre}</span>
-                      </label>
-                    ))}
-                  </div>
-                  {selectedGenres.length > 0 && (
-                    <div className="border-t border-gray-800 p-2">
-                      <button
-                        onClick={clearFilters}
-                        className="w-full px-3 py-2 text-sm text-red-500 hover:bg-gray-800 rounded-lg transition"
-                      >
-                        Xóa tất cả bộ lọc
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {selectedGenres.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {selectedGenres.map(genre => (
-                  <span
-                    key={genre}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-red-600 rounded-full text-sm font-medium shadow-lg"
-                  >
-                    {genre}
-                    <button
-                      onClick={() => toggleGenre(genre)}
-                      className="hover:bg-red-700 rounded-full p-0.5 transition"
-                    >
-                      <X size={14} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
           <QuickBook selectedMovie={quickBookMovie} onMovieChange={setQuickBookMovie} />
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8 bg-gradient-to-b from-gray-950 to-black">
+        <div className="mb-8">
+            <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex gap-2">
+                <button
+                    onClick={() => setSelectedTab('now-playing')}
+                    className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
+                    selectedTab === 'now-playing'
+                        ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
+                        : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
+                    }`}
+                >
+                    Đang chiếu
+                </button>
+                <button
+                    onClick={() => setSelectedTab('coming-soon')}
+                    className={`px-5 py-2 rounded-lg font-medium transition text-sm ${
+                    selectedTab === 'coming-soon'
+                        ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
+                        : 'bg-gray-900 text-gray-400 hover:bg-gray-800 border border-gray-800'
+                    }`}
+                >
+                    Sắp chiếu
+                </button>
+                </div>
+
+                <div className="relative" ref={dropdownRef}>
+                <button
+                    onClick={() => setGenreDropdownOpen(!genreDropdownOpen)}
+                    className="flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-800 rounded-lg font-medium transition text-sm border border-gray-800"
+                >
+                    <span className="text-gray-300">
+                    Thể loại
+                    {selectedGenres.length > 0 && (
+                        <span className="ml-2 px-2 py-0.5 bg-red-600 rounded-full text-xs text-white shadow-lg">
+                        {selectedGenres.length}
+                        </span>
+                    )}
+                    </span>
+                    <ChevronDown size={16} className={`transition-transform text-gray-400 ${genreDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {genreDropdownOpen && (
+                    <div className="absolute top-full mt-2 left-0 w-64 bg-gray-900 backdrop-blur-xl rounded-xl shadow-2xl border border-gray-800 max-h-80 overflow-y-auto z-30">
+                    <div className="p-2">
+                        {GENRES.map(genre => (
+                        <label
+                            key={genre}
+                            className="flex items-center gap-3 px-3 py-2.5 hover:bg-gray-800 rounded-lg cursor-pointer transition"
+                        >
+                            <input
+                            type="checkbox"
+                            checked={selectedGenres.includes(genre)}
+                            onChange={() => toggleGenre(genre)}
+                            className="w-4 h-4 rounded border-gray-700 text-red-600 focus:ring-red-600 focus:ring-offset-gray-900 bg-gray-800"
+                            />
+                            <span className="text-sm text-gray-300">{genre}</span>
+                        </label>
+                        ))}
+                    </div>
+                    {selectedGenres.length > 0 && (
+                        <div className="border-t border-gray-800 p-2">
+                        <button
+                            onClick={clearFilters}
+                            className="w-full px-3 py-2 text-sm text-red-500 hover:bg-gray-800 rounded-lg transition"
+                        >
+                            Xóa tất cả bộ lọc
+                        </button>
+                        </div>
+                    )}
+                    </div>
+                )}
+                </div>
+
+                {selectedGenres.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                    {selectedGenres.map(genre => (
+                    <span
+                        key={genre}
+                        className="flex items-center gap-1.5 px-3 py-1 bg-red-600 rounded-full text-sm font-medium shadow-lg"
+                    >
+                        {genre}
+                        <button
+                        onClick={() => toggleGenre(genre)}
+                        className="hover:bg-red-700 rounded-full p-0.5 transition"
+                        >
+                        <X size={14} />
+                        </button>
+                    </span>
+                    ))}
+                </div>
+                )}
+            </div>
+        </div>
+
         {filteredMovies.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
             {filteredMovies.map(movie => (
