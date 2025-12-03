@@ -178,7 +178,7 @@ const Header = () => {
                         </div>
 
                         <p className="text-xs text-muted-foreground pt-2">
-                            Bạn có thể xem lại vé đã đặt nếu lỡ xóa mất email hoặc muốn xem lại những vé đã đặt. Chúng tôi sẽ gửi lại thông tin vé qua email của bạn.
+                            Bạn có thể tra cứu lại các vé đã đặt nếu lỡ xóa email chứa thông tin vé hoặc muốn kiểm tra lại các vé đã đặt. Hệ thống sẽ gửi lại thông tin vé vào email của quý khách.
                         </p>
 
                         <button
