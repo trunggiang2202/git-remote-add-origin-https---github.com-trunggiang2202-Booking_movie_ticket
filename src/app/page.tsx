@@ -1,6 +1,6 @@
-'use client'
+'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Play, Ticket, X, ChevronDown, Film, Calendar, Clock, Building, Armchair } from 'lucide-react';
+import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { SeatSelection } from '@/components/booking/seat-selection';
 import { useToast } from '@/hooks/use-toast';
 
-const MovieCard = ({ movie }: { movie: Movie }) => {
+const MovieCard = ({ movie, onBookClick }: { movie: Movie, onBookClick: (movieId: string) => void }) => {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -72,10 +72,10 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
                 <Play size={14} />
                 Trailer
               </a>
-              <Link href={`/book/${movie.id}`} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg text-xs font-semibold transition shadow-lg shadow-red-600/50">
+              <button onClick={() => onBookClick(movie.id)} className="flex-1 flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg text-xs font-semibold transition shadow-lg shadow-red-600/50">
                 <Ticket size={14} />
                 Đặt vé
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -94,10 +94,9 @@ const MovieCard = ({ movie }: { movie: Movie }) => {
   );
 };
 
-const QuickBook = () => {
+const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | undefined, onMovieChange: (movieId: string) => void }) => {
     const router = useRouter();
     const { toast } = useToast();
-    const [selectedMovie, setSelectedMovie] = useState<string | undefined>();
     const [selectedCinema, setSelectedCinema] = useState<string | undefined>();
     const [selectedDate, setSelectedDate] = useState<string | undefined>();
     const [selectedShowtime, setSelectedShowtime] = useState<string | undefined>();
@@ -109,10 +108,10 @@ const QuickBook = () => {
     const uniqueDates = Array.from(
       new Set(
         availableShowtimes.map(s => {
-          const date = new Date(); // You might want to handle dates more robustly
-          const [hours, minutes] = s.time.split(':');
-          date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-          return date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+          // This is a simplified date logic. In a real app, you'd have dates associated with showtimes.
+          const date = new Date(); 
+          const todayStr = date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+          return todayStr;
         })
       )
     );
@@ -133,6 +132,7 @@ const QuickBook = () => {
     }, [selectedDate]);
 
     const handleShowtimeSelect = (showtimeId: string) => {
+        if(!showtimeId) return;
         setSelectedShowtime(showtimeId);
         setIsSeatModalOpen(true);
     };
@@ -146,7 +146,12 @@ const QuickBook = () => {
             return;
         }
         setIsSeatModalOpen(false);
-        router.push(`/book/${selectedMovie}`);
+        // Here you would typically proceed to the next step, e.g. combos or payment.
+        // Since we removed other pages, we can just show a confirmation for now.
+        toast({
+            title: 'Ghế đã được chọn!',
+            description: `Bạn đã chọn các ghế: ${selectedSeats.join(', ')}`,
+        });
     };
 
     const QuickSelectItem = ({ icon: Icon, children, ...props }: { icon: React.ElementType, children: React.ReactNode } & React.ComponentProps<typeof Select>) => (
@@ -164,7 +169,7 @@ const QuickBook = () => {
         <>
             <div className="my-8 max-w-6xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-                    <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={setSelectedMovie}>
+                    <QuickSelectItem icon={Film} value={selectedMovie} onValueChange={onMovieChange}>
                         <SelectTrigger className="w-full border-input bg-card text-card-foreground hover:bg-accent/50 focus:ring-primary pl-10"><SelectValue placeholder="Chọn phim" /></SelectTrigger>
                         <SelectContent>
                             {MOVIES.filter(m => m.status === 'now-playing').map(movie => (
@@ -208,7 +213,7 @@ const QuickBook = () => {
                             <Ticket className="mr-3 text-primary" />
                             Chọn Ghế - {movie?.title}
                         </DialogTitle>
-                         <DialogClose className="absolute left-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                         <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                             <X className="h-4 w-4" />
                             <span className="sr-only">Close</span>
                         </DialogClose>
@@ -245,6 +250,12 @@ const MovieBookingHome = () => {
   const [lookupDateTo, setLookupDateTo] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [quickBookMovie, setQuickBookMovie] = useState<string | undefined>();
+
+  const handleBookClick = (movieId: string) => {
+    setQuickBookMovie(movieId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -459,7 +470,7 @@ const MovieBookingHome = () => {
               </div>
             )}
           </div>
-          <QuickBook />
+          <QuickBook selectedMovie={quickBookMovie} onMovieChange={setQuickBookMovie} />
         </div>
       </div>
 
@@ -467,7 +478,7 @@ const MovieBookingHome = () => {
         {filteredMovies.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
             {filteredMovies.map(movie => (
-              <MovieCard key={movie.id} movie={movie} />
+              <MovieCard key={movie.id} movie={movie} onBookClick={handleBookClick} />
             ))}
           </div>
         ) : (
@@ -643,5 +654,3 @@ const MovieBookingHome = () => {
 };
 
 export default MovieBookingHome;
-
-    

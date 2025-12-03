@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'MovieVerse - Your Ultimate Movie Booking Platform',
+  title: 'CinemaBooking - Your Ultimate Movie Booking Platform',
   description: 'Discover, search, and book movie tickets with ease.',
 };
 
