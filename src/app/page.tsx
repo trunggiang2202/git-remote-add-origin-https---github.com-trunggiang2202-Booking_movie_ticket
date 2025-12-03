@@ -228,14 +228,16 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
             </div>
             <Dialog open={isSeatModalOpen} onOpenChange={setIsSeatModalOpen}>
                 <DialogContent className="max-w-4xl bg-gray-900 border-gray-800 text-white">
-                    <DialogHeader>
-                        <DialogTitle className="text-2xl flex items-center">
+                    <DialogHeader className="text-center">
+                        <DialogTitle className="text-2xl flex items-center justify-center">
                             <Ticket className="mr-3 text-primary" />
                             Chọn Ghế - {movie?.title}
                         </DialogTitle>
-                         <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                            <X className="h-4 w-4" />
-                            <span className="sr-only">Close</span>
+                         <DialogClose asChild>
+                           <button className="absolute right-4 top-4 p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-colors">
+                                <X className="h-4 w-4 text-gray-400" />
+                                <span className="sr-only">Close</span>
+                           </button>
                         </DialogClose>
                     </DialogHeader>
                     <div className="my-4">
@@ -674,5 +676,3 @@ const MovieBookingHome = () => {
 };
 
 export default MovieBookingHome;
-
-    
