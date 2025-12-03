@@ -382,7 +382,7 @@ const MovieBookingHome = () => {
                         </span>
                     )}
                     </span>
-                    <ChevronDown size={16} className={`transition-transform text-muted-foreground ${genreDropdownown ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`transition-transform text-muted-foreground ${genreDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {genreDropdownOpen && (
