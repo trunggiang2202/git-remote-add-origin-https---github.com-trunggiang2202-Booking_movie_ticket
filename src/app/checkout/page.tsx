@@ -149,6 +149,12 @@ function CheckoutPage() {
                 </form>
             </div>
 
+            {/* Combo Selection */}
+            <div className="bg-card p-6 rounded-lg border border-gray-800">
+              <h2 className="text-xl font-semibold mb-4">Chọn Combo</h2>
+              <ComboSelection combos={allCombos} onComboChange={handleComboChange} />
+            </div>
+
             {/* Payment Method */}
             <div className="bg-card p-6 rounded-lg border border-gray-800">
                 <h2 className="text-xl font-semibold mb-4 flex items-center"><CreditCard className="mr-3 text-primary"/>Phương Thức Thanh Toán</h2>
@@ -187,12 +193,6 @@ function CheckoutPage() {
                         <span className="font-medium">Chuyển khoản ngân hàng</span>
                     </Label>
                 </RadioGroup>
-            </div>
-
-            {/* Combo Selection */}
-            <div className="bg-card p-6 rounded-lg border border-gray-800">
-              <h2 className="text-xl font-semibold mb-4">Chọn Combo</h2>
-              <ComboSelection combos={allCombos} onComboChange={handleComboChange} />
             </div>
           </div>
 
