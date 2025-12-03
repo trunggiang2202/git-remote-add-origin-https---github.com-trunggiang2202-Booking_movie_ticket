@@ -1,19 +1,21 @@
 'use client';
 
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { getMovieById, getCinemaById, getShowtimeById, combos as allCombos } from '@/lib/data';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark, Info } from 'lucide-react';
+import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark, Info, CheckCircle } from 'lucide-react';
 import { ComboSelection } from '@/components/booking/combo-selection';
 import OrderSummary from '@/components/booking/order-summary';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { Progress } from '@/components/ui/progress';
 
 function CheckoutPage() {
   const searchParams = useSearchParams();
@@ -26,11 +28,12 @@ function CheckoutPage() {
   const seats = searchParams.get('seats')?.split(',') || [];
   const price = searchParams.get('price');
 
-  const [selectedCombos, setSelectedCombos] = React.useState<{ [key: string]: number }>({});
-  const [customerInfo, setCustomerInfo] = React.useState({ name: '', email: '', phone: '' });
-  const [paymentMethod, setPaymentMethod] = React.useState('credit-card');
-  const [countdown, setCountdown] = React.useState(5);
-  const [isBookingSuccessful, setIsBookingSuccessful] = React.useState(false);
+  const [selectedCombos, setSelectedCombos] = useState<{ [key: string]: number }>({});
+  const [customerInfo, setCustomerInfo] = useState({ name: '', email: '', phone: '' });
+  const [paymentMethod, setPaymentMethod] = useState('credit-card');
+  const [countdown, setCountdown] = useState(5);
+  const [isBookingSuccessful, setIsBookingSuccessful] = useState(false);
+  const [progress, setProgress] = useState(100);
 
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
@@ -40,7 +43,11 @@ function CheckoutPage() {
    useEffect(() => {
     let timer: NodeJS.Timeout;
     if (isBookingSuccessful && countdown > 0) {
-      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      timer = setTimeout(() => {
+        const newCountdown = countdown - 1;
+        setCountdown(newCountdown);
+        setProgress((newCountdown / 5) * 100);
+      }, 1000);
     } else if (countdown === 0) {
       router.push('/');
     }
@@ -83,10 +90,6 @@ function CheckoutPage() {
     }
     
     setIsBookingSuccessful(true);
-    toast({
-        title: 'Quý khách đã đặt vé thành công!',
-        description: `Thông tin vé sẽ được gửi qua email của bạn vừa nhập. Tự động chuyển về trang chủ sau ${countdown}s.`,
-    });
   };
 
   if (!movie || !cinema || !showtime) {
@@ -242,6 +245,24 @@ function CheckoutPage() {
           </div>
         </div>
       </div>
+
+       <AlertDialog open={isBookingSuccessful}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="flex justify-center mb-4">
+              <CheckCircle className="w-16 h-16 text-green-500" />
+            </div>
+            <AlertDialogTitle className="text-center text-2xl">Đặt vé thành công!</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Quý khách đã đặt vé thành công, thông tin vé sẽ được gửi qua email của bạn vừa nhập.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex flex-col items-center justify-center space-y-4">
+             <p className="text-sm text-gray-400">Tự động chuyển về trang chủ sau {countdown}s</p>
+             <Progress value={progress} className="w-[60%]" />
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -253,5 +274,3 @@ export default function CheckoutPageWrapper() {
     </Suspense>
   );
 }
-
-    
