@@ -177,6 +177,10 @@ const Header = () => {
                             </div>
                         </div>
 
+                        <p className="text-xs text-muted-foreground pt-2">
+                            Bạn có thể xem lại vé đã đặt nếu lỡ xóa mất email hoặc muốn xem lại những vé đã đặt. Chúng tôi sẽ gửi lại thông tin vé qua email của bạn.
+                        </p>
+
                         <button
                             onClick={handleSendOTP}
                             className="w-full px-6 py-3 bg-primary hover:bg-primary/90 rounded-lg transition font-semibold text-primary-foreground mt-2"
