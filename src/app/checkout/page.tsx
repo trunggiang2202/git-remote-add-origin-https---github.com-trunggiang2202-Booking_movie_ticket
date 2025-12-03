@@ -7,12 +7,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark } from 'lucide-react';
+import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark, Info } from 'lucide-react';
 import { ComboSelection } from '@/components/booking/combo-selection';
 import OrderSummary from '@/components/booking/order-summary';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function CheckoutPage() {
   const searchParams = useSearchParams();
@@ -100,7 +101,7 @@ function CheckoutPage() {
             {/* Customer Info */}
             <div className="bg-card p-6 rounded-lg border border-gray-800">
                 <h2 className="text-xl font-semibold mb-4 flex items-center"><User className="mr-3 text-primary"/>Thông Tin Khách Hàng</h2>
-                <form className="space-y-4">
+                <form className="space-y-4 mb-6">
                     <div>
                         <Label htmlFor="name" className="text-gray-400">Họ và tên</Label>
                         <div className="relative mt-1">
@@ -147,6 +148,14 @@ function CheckoutPage() {
                         </div>
                     </div>
                 </form>
+
+                <Alert className="bg-gray-800 border-gray-700">
+                    <Info className="h-4 w-4 text-primary" />
+                    <AlertTitle className="text-primary/90">Lưu ý</AlertTitle>
+                    <AlertDescription className="text-gray-400">
+                        Quý khách vui lòng nhập đúng thông tin, vé sẽ được gửi qua email nếu thanh toán thành công. Nếu có sự cố xảy ra chúng tôi sẽ liên hệ cho bạn qua số điện thoại.
+                    </AlertDescription>
+                </Alert>
             </div>
 
             {/* Combo Selection */}
