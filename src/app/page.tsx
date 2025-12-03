@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { MOVIES, GENRES, Movie, cinemas, showtimes as allShowtimes, cities } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { SeatSelection } from '@/components/booking/seat-selection';
 import { useToast } from '@/hooks/use-toast';
@@ -276,7 +276,8 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
 
 
 const MovieBookingHome = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchParams = useSearchParams();
+  const searchTerm = searchParams.get('q') || '';
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'now-playing' | 'coming-soon'>('now-playing');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
@@ -316,7 +317,7 @@ const MovieBookingHome = () => {
 
   const clearFilters = () => {
     setSelectedGenres([]);
-    setSearchTerm('');
+    // Clearing search term will be handled by header component
   };
 
   const filteredMovies = MOVIES.filter(movie => {
@@ -456,4 +457,11 @@ const MovieBookingHome = () => {
   );
 };
 
-export default MovieBookingHome;
+
+export default function MovieBookingPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <MovieBookingHome />
+        </Suspense>
+    )
+}

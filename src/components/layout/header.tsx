@@ -1,10 +1,14 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, Film, X, Ticket } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 const Header = () => {
-    const [searchTerm, setSearchTerm] = useState('');
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
     const [searchExpanded, setSearchExpanded] = useState(false);
     const [ticketLookupOpen, setTicketLookupOpen] = useState(false);
     const [lookupStep, setLookupStep] = useState('email');
@@ -13,6 +17,26 @@ const Header = () => {
     const [lookupDateTo, setLookupDateTo] = useState('');
     const [otpCode, setOtpCode] = useState('');
 
+    useEffect(() => {
+        // Update search term when query param changes
+        setSearchTerm(searchParams.get('q') || '');
+    }, [searchParams]);
+
+    useEffect(() => {
+        if (pathname !== '/') {
+            return;
+        }
+        const params = new URLSearchParams(searchParams);
+        if (searchTerm) {
+            params.set('q', searchTerm);
+        } else {
+            params.delete('q');
+        }
+        
+        // Using replace to avoid adding to history on every keystroke
+        router.replace(`${pathname}?${params.toString()}`);
+    }, [searchTerm, pathname, router, searchParams]);
+    
     const handleSendOTP = () => {
         if (!lookupEmail || !lookupDateFrom || !lookupDateTo) {
           alert('Vui lòng điền đầy đủ thông tin');
@@ -69,6 +93,7 @@ const Header = () => {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onBlur={() => {
+                                // Don't collapse if there is a search term
                                 if (!searchTerm) setSearchExpanded(false);
                             }}
                             autoFocus
