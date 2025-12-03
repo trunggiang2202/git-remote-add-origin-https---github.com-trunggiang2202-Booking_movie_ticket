@@ -72,7 +72,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
       <Separator className="bg-gray-700 my-4" />
       <div className="space-y-3 text-sm">
         <div className="flex justify-between items-center">
-          <span className="text-gray-400">Giá vé ({seats.length} vé)</span>
+          <span className="text-gray-400">Giá vé</span>
           <span className="font-semibold">{seatPrice.toLocaleString('vi-VN')}đ</span>
         </div>
         {Object.keys(selectedCombos).length > 0 && (
@@ -106,5 +106,3 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
 };
 
 export default OrderSummary;
-
-    
