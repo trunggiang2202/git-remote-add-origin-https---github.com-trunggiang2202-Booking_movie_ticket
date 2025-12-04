@@ -28,10 +28,7 @@ const Header = () => {
     const [lookupEmail, setLookupEmail] = useState('');
     const [otpCode, setOtpCode] = useState('');
 
-    const [date, setDate] = React.useState<DateRange | undefined>({
-        from: new Date(),
-        to: addDays(new Date(), 7),
-    });
+    const [date, setDate] = React.useState<DateRange | undefined>();
 
     useEffect(() => {
         // Update search term when query param changes
@@ -75,7 +72,7 @@ const Header = () => {
         setTimeout(() => {
           setLookupStep('email');
           setLookupEmail('');
-          setDate({ from: new Date(), to: addDays(new Date(), 7) });
+          setDate(undefined);
           setOtpCode('');
         }, 300);
       };
@@ -321,3 +318,5 @@ const Header = () => {
 }
 
 export default Header;
+
+    
