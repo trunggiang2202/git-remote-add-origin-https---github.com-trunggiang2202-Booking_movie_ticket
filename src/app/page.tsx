@@ -284,6 +284,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
 const MovieBookingHome = () => {
   const searchParams = useSearchParams();
   const searchTerm = searchParams.get('q') || '';
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'now-playing' | 'coming-soon'>('now-playing');
@@ -295,6 +296,10 @@ const MovieBookingHome = () => {
 
   const handleBookClick = (movieId: string) => {
     setQuickBookMovie(movieId);
+    toast({
+        title: "Cập nhật thành công",
+        description: "Vé của quý khách đã được cập nhật ở thanh Booking.",
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
