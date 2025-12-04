@@ -300,8 +300,7 @@ const MovieBookingHome = () => {
     setQuickBookMovie(movieId);
     setIsBookingFocus(true);
     toast({
-        title: "Chọn phim thành công",
-        description: "Phim quý khách chọn đã được cập nhật trên thanh Booking. Vui lòng chọn rạp và suất chiếu.",
+        title: "Phim đã được cập nhật trên thanh Booking",
         variant: "success",
     });
     quickBookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
