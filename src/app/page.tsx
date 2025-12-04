@@ -299,7 +299,7 @@ const MovieBookingHome = () => {
     toast({
         variant: 'success',
         title: "Cập nhật thành công",
-        description: "Vé của quý khách đã được cập nhật ở thanh Booking.",
+        description: "Phim quý khách chọn đã được cập nhật trên thanh Booking.",
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
