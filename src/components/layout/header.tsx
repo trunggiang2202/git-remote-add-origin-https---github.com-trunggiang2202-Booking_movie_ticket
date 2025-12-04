@@ -1,21 +1,11 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Search, Film, X, Ticket, Mail, KeyRound } from 'lucide-react';
+import { Search, Film, X, Ticket, Mail, KeyRound, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar as CalendarIcon } from "@/components/ui/calendar";
-import { format } from "date-fns";
-import { cn } from '@/lib/utils';
-import { Calendar } from 'lucide-react';
-
 
 const Header = () => {
     const router = useRouter();
@@ -28,8 +18,8 @@ const Header = () => {
     const [lookupEmail, setLookupEmail] = useState('');
     const [otpCode, setOtpCode] = useState('');
 
-    const [startDate, setStartDate] = React.useState<Date | undefined>();
-    const [endDate, setEndDate] = React.useState<Date | undefined>();
+    const [startDate, setStartDate] = React.useState<string>('');
+    const [endDate, setEndDate] = React.useState<string>('');
 
     useEffect(() => {
         // Update search term when query param changes
@@ -73,8 +63,8 @@ const Header = () => {
         setTimeout(() => {
           setLookupStep('email');
           setLookupEmail('');
-          setStartDate(undefined);
-          setEndDate(undefined);
+          setStartDate('');
+          setEndDate('');
           setOtpCode('');
         }, 300);
       };
@@ -175,52 +165,28 @@ const Header = () => {
                                 Khoảng thời gian đặt vé
                             </Label>
                              <div className="grid grid-cols-2 gap-2">
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                        "w-full justify-start text-left font-normal",
-                                        !startDate && "text-muted-foreground"
-                                        )}
-                                    >
-                                        <Calendar className="mr-2 h-4 w-4" />
-                                        {startDate ? format(startDate, "LLL dd, y") : <span>Từ ngày</span>}
-                                    </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <CalendarIcon
-                                        mode="single"
-                                        selected={startDate}
-                                        onSelect={setStartDate}
-                                        disabled={(date) => endDate ? date > endDate : date > new Date() }
-                                        initialFocus
+                                <div>
+                                    <Label htmlFor="start-date" className="text-xs text-muted-foreground">Từ ngày</Label>
+                                    <Input
+                                        id="start-date"
+                                        type="date"
+                                        value={startDate}
+                                        onChange={(e) => setStartDate(e.target.value)}
+                                        className="mt-1"
+                                        max={endDate || undefined}
                                     />
-                                    </PopoverContent>
-                                </Popover>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                        "w-full justify-start text-left font-normal",
-                                        !endDate && "text-muted-foreground"
-                                        )}
-                                    >
-                                        <Calendar className="mr-2 h-4 w-4" />
-                                        {endDate ? format(endDate, "LLL dd, y") : <span>Đến ngày</span>}
-                                    </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <CalendarIcon
-                                        mode="single"
-                                        selected={endDate}
-                                        onSelect={setEndDate}
-                                        disabled={(date) => startDate ? date < startDate : date > new Date()}
-                                        initialFocus
+                                </div>
+                                <div>
+                                    <Label htmlFor="end-date" className="text-xs text-muted-foreground">Đến ngày</Label>
+                                    <Input
+                                        id="end-date"
+                                        type="date"
+                                        value={endDate}
+                                        onChange={(e) => setEndDate(e.target.value)}
+                                        className="mt-1"
+                                        min={startDate || undefined}
                                     />
-                                    </PopoverContent>
-                                </Popover>
+                                </div>
                              </div>
                         </div>
 
@@ -306,9 +272,9 @@ const Header = () => {
                         
                         <div className="bg-muted rounded-lg p-4 border">
                             <p className="text-muted-foreground text-sm mb-2">
-                                Danh sách vé từ <span className="font-semibold text-foreground">{startDate ? format(startDate, "LLL dd, y") : ''}</span> đến <span className="font-semibold text-foreground">{endDate ? format(endDate, "LLL dd, y") : ''}</span> đã được gửi đến:
+                                Danh sách vé từ <span className="font-semibold text-foreground">{startDate}</span> đến <span className="font-semibold text-foreground">{endDate}</span> đã được gửi đến:
                             </p>
-                            <p className="text-primary font-semibold">{lookupEmail}</p>
+                            <p className="primary font-semibold">{lookupEmail}</p>
                         </div>
 
                         <p className="text-muted-foreground text-sm">
