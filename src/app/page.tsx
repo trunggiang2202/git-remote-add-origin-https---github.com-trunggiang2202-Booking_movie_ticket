@@ -297,6 +297,7 @@ const MovieBookingHome = () => {
   const handleBookClick = (movieId: string) => {
     setQuickBookMovie(movieId);
     toast({
+        variant: 'success',
         title: "Cập nhật thành công",
         description: "Vé của quý khách đã được cập nhật ở thanh Booking.",
     });
