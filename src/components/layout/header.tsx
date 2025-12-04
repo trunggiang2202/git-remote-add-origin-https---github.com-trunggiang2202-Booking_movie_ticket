@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Search, Film, X, Ticket, Calendar, Mail, KeyRound } from 'lucide-react';
+import { Search, Film, X, Ticket, Mail, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
 import { Calendar as CalendarIcon } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { cn } from '@/lib/utils';
+import { Calendar } from 'lucide-react';
 
 
 const Header = () => {
@@ -192,7 +193,7 @@ const Header = () => {
                                         mode="single"
                                         selected={startDate}
                                         onSelect={setStartDate}
-                                        disabled={(date) => endDate ? date > endDate : false}
+                                        disabled={(date) => endDate ? date > endDate : date > new Date() }
                                         initialFocus
                                     />
                                     </PopoverContent>
@@ -215,7 +216,7 @@ const Header = () => {
                                         mode="single"
                                         selected={endDate}
                                         onSelect={setEndDate}
-                                        disabled={(date) => startDate ? date < startDate : false}
+                                        disabled={(date) => startDate ? date < startDate : date > new Date()}
                                         initialFocus
                                     />
                                     </PopoverContent>
@@ -331,5 +332,3 @@ const Header = () => {
 }
 
 export default Header;
-
-    
