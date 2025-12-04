@@ -34,6 +34,7 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('credit-card');
   const [isBookingSuccessful, setIsBookingSuccessful] = useState(false);
   const [countdown, setCountdown] = useState(5);
+  const [progress, setProgress] = useState(100);
   
   const movie = movieId ? getMovieById(movieId) : null;
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
@@ -47,19 +48,31 @@ function CheckoutPage() {
 
    useEffect(() => {
     let countdownTimer: NodeJS.Timeout;
-    if (isBookingSuccessful) {
-        // Redirect after 5 seconds
-        setTimeout(() => {
-            router.push('/');
-        }, 5000);
+    let progressInterval: NodeJS.Timeout;
 
-        // Update countdown text every second
+    if (isBookingSuccessful) {
         countdownTimer = setInterval(() => {
-            setCountdown(prev => (prev > 0 ? prev - 1 : 0));
+            setCountdown(prev => {
+                if (prev <= 1) {
+                    clearInterval(countdownTimer);
+                    router.push('/');
+                    return 0;
+                }
+                return prev - 1;
+            });
         }, 1000);
+
+        progressInterval = setInterval(() => {
+           setProgress(prev => Math.max(prev - (100 / 5 / 10), 0));
+        }, 100);
+
+         setTimeout(() => {
+            clearInterval(progressInterval);
+        }, 5000);
     }
     return () => {
         clearInterval(countdownTimer);
+        clearInterval(progressInterval);
     };
   }, [isBookingSuccessful, router]);
 
@@ -276,7 +289,7 @@ function CheckoutPage() {
           </AlertDialogHeader>
           <div className="flex flex-col items-center justify-center space-y-4">
              <p className="text-sm text-muted-foreground">Tự động chuyển về trang chủ sau {countdown}s</p>
-             <Progress value={100} className="w-[60%] animate-progress-countdown" />
+             <Progress value={progress} className="w-[60%]" />
           </div>
         </AlertDialogContent>
       </AlertDialog>

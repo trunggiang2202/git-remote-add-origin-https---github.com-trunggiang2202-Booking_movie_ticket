@@ -57,18 +57,3 @@
     @apply bg-background text-foreground;
   }
 }
-
-@layer utilities {
-  @keyframes progress-countdown {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(0%);
-    }
-  }
-
-  .animate-progress-countdown > * {
-    animation: progress-countdown 5s linear forwards;
-  }
-}
