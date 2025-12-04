@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef, Suspense } from 'react';
-import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair, MapPin } from 'lucide-react';
+import { Search, Play, Ticket, X, ChevronDown, Film, Building, Calendar, Clock, Armchair, MapPin, Loader } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -284,6 +284,7 @@ const QuickBook = ({ selectedMovie, onMovieChange }: { selectedMovie: string | u
 const MovieBookingHome = () => {
   const searchParams = useSearchParams();
   const searchTerm = searchParams.get('q') || '';
+  const [loading, setLoading] = useState(true);
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'now-playing' | 'coming-soon'>('now-playing');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
@@ -296,6 +297,11 @@ const MovieBookingHome = () => {
     setQuickBookMovie(movieId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    // Simulate fetching data
+    setTimeout(() => setLoading(false), 500);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -438,7 +444,11 @@ const MovieBookingHome = () => {
             </div>
         </div>
 
-        {filteredMovies.length > 0 ? (
+        {loading ? (
+            <div className="flex justify-center items-center py-20">
+                <Loader className="w-12 h-12 animate-spin text-primary" />
+            </div>
+        ) : filteredMovies.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
             {filteredMovies.map(movie => (
               <MovieCard key={movie.id} movie={movie} onBookClick={handleBookClick} />
@@ -449,13 +459,8 @@ const MovieBookingHome = () => {
             <div className="inline-block p-4 bg-muted rounded-full mb-4 border">
               <Film size={48} className="text-muted-foreground" />
             </div>
-            <p className="text-muted-foreground text-lg">Không tìm thấy phim nào phù hợp</p>
-            <button
-              onClick={clearFilters}
-              className="mt-4 px-6 py-2 bg-primary hover:bg-primary/90 rounded-lg transition text-sm font-medium text-primary-foreground"
-            >
-              Xóa bộ lọc
-            </button>
+            <p className="text-muted-foreground text-lg">Không có dữ liệu phim để hiển thị.</p>
+            <p className="text-sm text-muted-foreground mt-2">Vui lòng kết nối với back-end để tải dữ liệu.</p>
           </div>
         )}
       </div>

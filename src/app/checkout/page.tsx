@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark, Info, CheckCircle } from 'lucide-react';
+import { Film, Calendar, Clock, Building, Armchair, Ticket, Plus, Minus, User, Mail, Phone, CreditCard, Wallet, Landmark, Info, CheckCircle, Loader } from 'lucide-react';
 import { ComboSelection } from '@/components/booking/combo-selection';
 import OrderSummary from '@/components/booking/order-summary';
 import { useToast } from '@/hooks/use-toast';
@@ -28,6 +28,7 @@ function CheckoutPage() {
   const seats = searchParams.get('seats')?.split(',') || [];
   const price = searchParams.get('price');
 
+  const [loading, setLoading] = useState(true);
   const [selectedCombos, setSelectedCombos] = useState<{ [key: string]: number }>({});
   const [customerInfo, setCustomerInfo] = useState({ name: '', email: '', phone: '' });
   const [paymentMethod, setPaymentMethod] = useState('credit-card');
@@ -38,6 +39,11 @@ function CheckoutPage() {
   const cinema = cinemaId ? getCinemaById(cinemaId) : null;
   const showtime = showtimeId ? getShowtimeById(showtimeId) : null;
   const seatPrice = price ? parseInt(price) : 0;
+
+   useEffect(() => {
+    // Simulate fetching data
+    setTimeout(() => setLoading(false), 500);
+  }, []);
 
    useEffect(() => {
     let countdownTimer: NodeJS.Timeout;
@@ -95,13 +101,21 @@ function CheckoutPage() {
     setIsBookingSuccessful(true);
   };
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
+        <Loader className="w-12 h-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   if (!movie || !cinema || !showtime) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
         <div className="text-center">
             <h1 className="text-2xl font-bold text-destructive">Lỗi Tải Thông Tin</h1>
-            <p className="text-muted-foreground mt-2">Không thể tải thông tin vé. Vui lòng thử lại.</p>
-            <Button onClick={() => window.history.back()} className="mt-4">Quay Lại</Button>
+            <p className="text-muted-foreground mt-2">Không thể tải thông tin vé. Dữ liệu có thể đã bị xóa.</p>
+            <Button onClick={() => router.push('/')} className="mt-4">Quay Về Trang Chủ</Button>
         </div>
       </div>
     );
