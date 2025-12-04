@@ -292,17 +292,32 @@ const MovieBookingHome = () => {
   const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const quickBookRef = useRef<HTMLDivElement>(null);
   const [quickBookMovie, setQuickBookMovie] = useState<string | undefined>();
+  const [isBookingFocus, setIsBookingFocus] = useState(false);
 
   const handleBookClick = (movieId: string) => {
     setQuickBookMovie(movieId);
+    setIsBookingFocus(true);
     toast({
-        variant: 'success',
-        title: "Cập nhật thành công",
-        description: "Phim quý khách chọn đã được cập nhật trên thanh Booking.",
+        title: "Chọn phim thành công",
+        description: "Phim quý khách chọn đã được cập nhật trên thanh Booking. Vui lòng chọn rạp và suất chiếu.",
+        variant: "success",
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    quickBookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
+  
+  useEffect(() => {
+    if (isBookingFocus) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+    // Cleanup function to restore scrolling when component unmounts
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isBookingFocus]);
 
   useEffect(() => {
     // Simulate fetching data
@@ -349,8 +364,30 @@ const MovieBookingHome = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="bg-muted/50 border-b">
-        <div className="container mx-auto px-4 py-5">
+       {isBookingFocus && (
+        <div 
+          className="fixed inset-0 bg-black/60 z-30" 
+          onClick={() => setIsBookingFocus(false)}
+        />
+      )}
+
+      <div 
+        ref={quickBookRef}
+        className={cn(
+          "bg-muted/50 border-b transition-all duration-300",
+          isBookingFocus && "relative z-40 bg-background rounded-xl"
+        )}
+      >
+        <div className="container mx-auto px-4 py-5 relative">
+          {isBookingFocus && (
+              <button 
+                onClick={() => setIsBookingFocus(false)}
+                className="absolute -top-2 -right-2 z-50 bg-primary text-primary-foreground rounded-full p-1.5 hover:bg-primary/80 transition-transform hover:scale-110"
+                aria-label="Đóng"
+              >
+                  <X size={20}/>
+              </button>
+          )}
           <QuickBook selectedMovie={quickBookMovie} onMovieChange={setQuickBookMovie} />
         </div>
       </div>
@@ -482,3 +519,5 @@ export default function MovieBookingPage() {
         </Suspense>
     )
 }
+
+    
